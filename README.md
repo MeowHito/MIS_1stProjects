@@ -508,7 +508,7 @@ Copyright (c) 2024 พีระพัฒน์ มิคะนุช
 
 **⭐ ถ้าชอบโปรเจคนี้ อย่าลืมกด Star ⭐**
 
-Made with ❤️ by Security Professionals
+Made with ❤️ by Peeraphat (Computer Science Student)
 
 [Report Bug](https://github.com/yourusername/security-audit/issues) · [Request Feature](https://github.com/yourusername/security-audit/issues)
 
