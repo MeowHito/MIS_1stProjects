@@ -1,0 +1,467 @@
+<!doctype html><html lang="en" data-theme="light" data-lang="both"><head><meta charset='utf-8'><meta name='viewport' content='width=device-width, initial-scale=1'><title>Web Application Security Audit</title><style>
+:root{
+  --bg:#f5f7fb; --panel:#ffffff; --panel2:#f0f3f9; --text:#1a2230; --muted:#5c6b82;
+  --border:#e2e8f0; --accent:#4f46e5; --shadow:0 2px 14px rgba(20,30,60,.06);
+  --radius:16px; --maxw:1080px;
+}
+[data-theme="dark"]{
+  --bg:#0e1420; --panel:#161e2e; --panel2:#1e2740; --text:#e8edf6; --muted:#9fb0c8;
+  --border:#28324a; --accent:#8b93ff; --shadow:0 2px 18px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Thai","Sarabun",sans-serif;
+  font-size:18px; line-height:1.7; -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:var(--maxw); margin:0 auto; padding:28px 20px 80px}
+h1{font-size:2.4rem; line-height:1.2; margin:.2em 0}
+h2{font-size:1.65rem; margin:.2em 0 .6em; letter-spacing:-.01em}
+h3{font-size:1.25rem; margin:1.1em 0 .5em}
+h4{font-size:1.08rem; margin:1em 0 .4em}
+a{color:var(--accent)}
+.topbar{
+  position:sticky; top:0; z-index:20; display:flex; justify-content:space-between;
+  align-items:center; gap:16px; padding:12px 22px; background:var(--panel);
+  border-bottom:1px solid var(--border); backdrop-filter:saturate(1.2) blur(6px);
+}
+.brand{font-weight:700; font-size:1.15rem}
+.brandname{margin-left:4px}
+.controls{display:flex; gap:20px; align-items:center; flex-wrap:wrap}
+.ctrl{display:flex; align-items:center; gap:8px}
+.ctrl-label{font-size:.8rem; color:var(--muted); text-transform:uppercase; letter-spacing:.06em}
+.seg{display:inline-flex; border:1px solid var(--border); border-radius:999px; overflow:hidden}
+.seg button{
+  border:0; background:transparent; color:var(--muted); padding:7px 13px;
+  font-size:.9rem; cursor:pointer; font-family:inherit;
+}
+.seg button.active{background:var(--accent); color:#fff}
+.themebtn{
+  border:1px solid var(--border); background:var(--panel2); color:var(--text);
+  width:42px; height:42px; border-radius:12px; font-size:1.2rem; cursor:pointer;
+}
+.hero{padding:26px 0 6px}
+.lead{color:var(--muted); font-size:1.15rem; margin:.2em 0 1em}
+.meta{display:flex; flex-wrap:wrap; gap:10px 26px}
+.meta .k{color:var(--muted); margin-right:8px; font-size:.9rem; text-transform:uppercase; letter-spacing:.05em}
+.meta .v{font-weight:600}
+.card{
+  background:var(--panel); border:1px solid var(--border); border-radius:var(--radius);
+  padding:26px 28px; margin:22px 0; box-shadow:var(--shadow);
+}
+.subcard{
+  background:var(--panel2); border:1px solid var(--border); border-radius:12px;
+  padding:18px 20px; margin:16px 0;
+}
+.note{color:var(--muted); font-size:.92rem; border-left:3px solid var(--accent); padding-left:12px}
+.muted{color:var(--muted)}
+.statgrid{display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin:8px 0 18px}
+.stat{
+  display:flex; flex-direction:column; align-items:center; gap:10px;
+  background:var(--panel2); border:1px solid var(--border); border-radius:14px; padding:20px;
+}
+.stat-label{color:var(--muted); font-size:.9rem; text-transform:uppercase; letter-spacing:.05em; text-align:center}
+.bignum{font-size:2.8rem; font-weight:800}
+.bigpill{color:#fff; font-weight:700; padding:10px 20px; border-radius:999px; font-size:1.3rem}
+.gauge{
+  --pct:0; width:120px; height:120px; border-radius:50%;
+  background:conic-gradient(var(--gcol) calc(var(--pct)*1%), var(--border) 0);
+  display:grid; place-items:center;
+}
+.gauge-inner{
+  width:88px; height:88px; border-radius:50%; background:var(--panel2);
+  display:flex; align-items:baseline; justify-content:center; gap:2px;
+}
+.gauge-num{font-size:2rem; font-weight:800}
+.gauge-den{color:var(--muted); font-size:.9rem}
+.bars{display:flex; flex-direction:column; gap:12px}
+.bar-row{display:grid; grid-template-columns:90px 1fr 42px; align-items:center; gap:12px}
+.bar-label{font-weight:600}
+.bar-track{background:var(--panel2); border-radius:999px; height:16px; overflow:hidden; border:1px solid var(--border)}
+.bar-fill{height:100%; border-radius:999px; min-width:2px; transition:width .5s}
+.bar-count{text-align:right; font-variant-numeric:tabular-nums; font-weight:700}
+.target-stats,.reg-line{display:flex; flex-wrap:wrap; gap:10px; margin:10px 0}
+.chip{
+  background:var(--panel2); border:1px solid var(--border); border-radius:999px;
+  padding:6px 14px; font-size:.92rem;
+}
+.turl{word-break:break-all}
+.reg-badge{padding:3px 10px; border-radius:999px; font-size:.85rem; font-weight:700; margin-left:8px}
+.reg-up{background:#22c55e22; color:#16a34a}
+.reg-down{background:#ef444422; color:#dc2626}
+.reg-flat{background:var(--panel2); color:var(--muted)}
+.spark{width:100%; height:90px; display:block}
+.techrow{display:flex; flex-wrap:wrap; gap:8px}
+.tech{background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:6px 12px; font-size:.92rem}
+.tablescroll{overflow-x:auto}
+table{border-collapse:collapse; width:100%; font-size:.92rem}
+th,td{text-align:left; padding:9px 10px; border-bottom:1px solid var(--border); vertical-align:top}
+th{color:var(--muted); font-size:.82rem; text-transform:uppercase; letter-spacing:.04em}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:.85rem}
+.urlcell{max-width:360px; word-break:break-all}
+.sev{color:#fff; font-weight:700; padding:2px 10px; border-radius:6px; font-size:.8rem; display:inline-block}
+.pbar{background:var(--panel); border:1px solid var(--border); border-radius:6px; height:12px; width:90px; overflow:hidden}
+.pbar>div{height:100%; background:var(--accent)}
+.catname{border-bottom:2px solid var(--border); padding-bottom:6px}
+.finding{
+  border:1px solid var(--border); border-left:5px solid var(--sev); border-radius:12px;
+  padding:16px 18px; margin:12px 0; background:var(--panel);
+}
+.finding-head{display:flex; align-items:center; gap:12px; flex-wrap:wrap}
+.finding-head .sev{background:var(--sev)}
+.finding-title{font-weight:700; font-size:1.05rem}
+.finding-body{margin-top:10px; display:flex; flex-direction:column; gap:8px}
+.frow{display:grid; grid-template-columns:150px 1fr; gap:12px}
+.fk{color:var(--muted); font-size:.85rem; text-transform:uppercase; letter-spacing:.04em}
+.fv{word-break:break-word}
+.confbar{display:inline-block; width:120px; height:10px; background:var(--panel2); border:1px solid var(--border); border-radius:999px; overflow:hidden; vertical-align:middle}
+.confbar>span{display:block; height:100%; background:var(--accent)}
+.vbadge{padding:2px 10px; border-radius:999px; font-size:.78rem; font-weight:700}
+.conf-ok{background:#22c55e22; color:#16a34a}
+.conf-fp{background:#94a3b822; color:var(--muted)}
+.conf-un{background:#f59e0b22; color:#d97706}
+.ok{color:#16a34a; font-weight:600}
+.disclaimer{font-size:.95rem}
+.foot{color:var(--muted); font-size:.85rem; margin-top:16px; text-align:center}
+.bi p{margin:.4em 0}
+/* language visibility */
+html[data-lang="en"] .th{display:none}
+html[data-lang="th"] .en{display:none}
+html[data-lang="both"] .i18n .en::after{content:" / "; color:var(--muted)}
+html[data-lang="both"] .bi .th{color:var(--muted); font-size:.96em}
+@media(max-width:720px){
+  body{font-size:16px}
+  h1{font-size:1.9rem}
+  .statgrid{grid-template-columns:1fr}
+  .frow{grid-template-columns:1fr}
+  .topbar{flex-direction:column; align-items:flex-start}
+}
+@media print{
+  .topbar{display:none} .card{box-shadow:none; break-inside:avoid}
+  html{--bg:#fff}
+}
+</style></head><body>
+
+<header class="topbar">
+  <div class="brand">🛡️ <span class="brandname">Agentic Security Audit</span></div>
+  <div class="controls">
+    <div class="ctrl">
+      <span class="ctrl-label"><span class="i18n" data-en="Language" data-th="ภาษา"><span class="en">Language</span><span class="th">ภาษา</span></span></span>
+      <div class="seg" id="langseg">
+        <button data-lang="en">EN</button>
+        <button data-lang="th">ไทย</button>
+        <button data-lang="both" class="active">EN+ไทย</button>
+      </div>
+    </div>
+    <div class="ctrl">
+      <span class="ctrl-label"><span class="i18n" data-en="Theme" data-th="ธีม"><span class="en">Theme</span><span class="th">ธีม</span></span></span>
+      <button class="themebtn" id="themebtn" aria-label="toggle theme">🌙</button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+
+<section class="hero">
+  <h1><span class="i18n" data-en="Web Application Security Audit" data-th="รายงานตรวจสอบความปลอดภัยเว็บแอปพลิเคชัน"><span class="en">Web Application Security Audit</span><span class="th">รายงานตรวจสอบความปลอดภัยเว็บแอปพลิเคชัน</span></span></h1>
+  <p class="lead"><span class="i18n" data-en="Automated + AI-assisted assessment" data-th="การประเมินอัตโนมัติร่วมกับ AI"><span class="en">Automated + AI-assisted assessment</span><span class="th">การประเมินอัตโนมัติร่วมกับ AI</span></span></p>
+  <div class="meta">
+    <div><span class="k"><span class="i18n" data-en="Generated" data-th="สร้างเมื่อ"><span class="en">Generated</span><span class="th">สร้างเมื่อ</span></span></span><span class="v">2026-07-11 00:09</span></div>
+    <div><span class="k"><span class="i18n" data-en="Auditor" data-th="ผู้ตรวจสอบ"><span class="en">Auditor</span><span class="th">ผู้ตรวจสอบ</span></span></span><span class="v">Peeraphat Micranuch</span></div>
+    <div><span class="k"><span class="i18n" data-en="Tool" data-th="เครื่องมือ"><span class="en">Tool</span><span class="th">เครื่องมือ</span></span></span><span class="v">Agentic Security Audit 0.2.0</span></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2><span class="i18n" data-en="Executive Summary" data-th="บทสรุปผู้บริหาร"><span class="en">Executive Summary</span><span class="th">บทสรุปผู้บริหาร</span></span></h2>
+  
+<div class="statgrid">
+  <div class="stat">
+<div class="gauge" style="--pct:15;--gcol:#ef4444">
+  <div class="gauge-inner"><span class="gauge-num">15</span><span class="gauge-den">/100</span></div>
+</div><div class="stat-label"><span class="i18n" data-en="Security Score" data-th="คะแนนความปลอดภัย"><span class="en">Security Score</span><span class="th">คะแนนความปลอดภัย</span></span></div></div>
+  <div class="stat"><div class="bigpill" style="background:#ef4444">Critical Risk</div><div class="stat-label"><span class="i18n" data-en="Risk Level" data-th="ระดับความเสี่ยง"><span class="en">Risk Level</span><span class="th">ระดับความเสี่ยง</span></span></div></div>
+  <div class="stat"><div class="bignum">8</div><div class="stat-label"><span class="i18n" data-en="Total Findings" data-th="จำนวนที่พบทั้งหมด"><span class="en">Total Findings</span><span class="th">จำนวนที่พบทั้งหมด</span></span></div></div>
+</div>
+  <div class="bi"><p class="en">The assessment scored 15/100 (Critical Risk) across 8 finding(s), including 2 critical and 3 high-severity issue(s). Immediate remediation of critical/high items is advised. Prioritise fixes by exploitability and re-scan to confirm.</p><p class="th">ผลการประเมินได้คะแนน 15/100 (Critical Risk) จากทั้งหมด 8 รายการ โดยมีระดับวิกฤต 2 รายการ และระดับสูง 3 รายการ ควรแก้ไขรายการวิกฤตและระดับสูงโดยด่วน และสแกนซ้ำเพื่อยืนยันหลังการแก้ไข</p></div>
+  <p class="note"><span class="i18n" data-en="Findings marked Confirmed were re-tested with a proof-of-concept to reduce false positives." data-th="รายการที่ระบุว่า ‘ยืนยันแล้ว’ ผ่านการทดสอบซ้ำด้วย PoC เพื่อลดผลบวกลวง"><span class="en">Findings marked Confirmed were re-tested with a proof-of-concept to reduce false positives.</span><span class="th">รายการที่ระบุว่า ‘ยืนยันแล้ว’ ผ่านการทดสอบซ้ำด้วย PoC เพื่อลดผลบวกลวง</span></span></p>
+</section>
+
+<section class="card">
+  <h2><span class="i18n" data-en="Severity Breakdown" data-th="สัดส่วนตามระดับความรุนแรง"><span class="en">Severity Breakdown</span><span class="th">สัดส่วนตามระดับความรุนแรง</span></span></h2>
+  <div class="bars">
+<div class="bar-row">
+  <span class="bar-label">Critical</span>
+  <div class="bar-track"><div class="bar-fill" style="width:66%;background:#ef4444"></div></div>
+  <span class="bar-count">2</span>
+</div>
+<div class="bar-row">
+  <span class="bar-label">High</span>
+  <div class="bar-track"><div class="bar-fill" style="width:100%;background:#f97316"></div></div>
+  <span class="bar-count">3</span>
+</div>
+<div class="bar-row">
+  <span class="bar-label">Medium</span>
+  <div class="bar-track"><div class="bar-fill" style="width:100%;background:#f59e0b"></div></div>
+  <span class="bar-count">3</span>
+</div>
+<div class="bar-row">
+  <span class="bar-label">Low</span>
+  <div class="bar-track"><div class="bar-fill" style="width:0%;background:#3b82f6"></div></div>
+  <span class="bar-count">0</span>
+</div>
+<div class="bar-row">
+  <span class="bar-label">Info</span>
+  <div class="bar-track"><div class="bar-fill" style="width:0%;background:#94a3b8"></div></div>
+  <span class="bar-count">0</span>
+</div></div>
+</section>
+
+<section class="card target">
+  <h2><span class="i18n" data-en="Targets" data-th="เป้าหมาย"><span class="en">Targets</span><span class="th">เป้าหมาย</span></span>: <a href="https://demo.app/" class="turl">https://demo.app/</a></h2>
+  <div class="target-stats">
+    <span class="chip" style="border-color:#ef4444"><span class="i18n" data-en="Security Score" data-th="คะแนนความปลอดภัย"><span class="en">Security Score</span><span class="th">คะแนนความปลอดภัย</span></span>: <b>15/100</b></span>
+    <span class="chip"><span class="i18n" data-en="Risk Level" data-th="ระดับความเสี่ยง"><span class="en">Risk Level</span><span class="th">ระดับความเสี่ยง</span></span>: <b>Critical Risk</b></span>
+    <span class="chip"><span class="i18n" data-en="Total Findings" data-th="จำนวนที่พบทั้งหมด"><span class="en">Total Findings</span><span class="th">จำนวนที่พบทั้งหมด</span></span>: <b>8</b></span>
+  </div>
+<div class="subcard">
+  <h3><span class="i18n" data-en="Change vs Previous Scan" data-th="การเปลี่ยนแปลงจากการสแกนครั้งก่อน"><span class="en">Change vs Previous Scan</span><span class="th">การเปลี่ยนแปลงจากการสแกนครั้งก่อน</span></span> <span class="reg-badge reg-down">▼ -15</span></h3>
+  <div class="reg-line">
+    <span class="chip"><span class="i18n" data-en="New findings" data-th="รายการใหม่"><span class="en">New findings</span><span class="th">รายการใหม่</span></span>: <b>3</b></span>
+    <span class="chip"><span class="i18n" data-en="Resolved" data-th="แก้ไขแล้ว"><span class="en">Resolved</span><span class="th">แก้ไขแล้ว</span></span>: <b>1</b></span>
+  </div>
+  <p class="muted">Score dropped by -15 vs previous scan on 2026-07-01.</p>
+</div>
+<div class="subcard">
+  <h3><span class="i18n" data-en="Security Posture Trend" data-th="แนวโน้มความปลอดภัย"><span class="en">Security Posture Trend</span><span class="th">แนวโน้มความปลอดภัย</span></span></h3>
+  <svg class="spark" viewBox="0 0 520 90" preserveAspectRatio="none" role="img">
+    <polyline fill="none" stroke="var(--accent)" stroke-width="2.5" points="0.0,19.8 130.0,25.2 260.0,36.0 390.0,36.0 520.0,49.5"/>
+    <circle cx="0.0" cy="19.8" r="3" fill="var(--accent)"/><circle cx="130.0" cy="25.2" r="3" fill="var(--accent)"/><circle cx="260.0" cy="36.0" r="3" fill="var(--accent)"/><circle cx="390.0" cy="36.0" r="3" fill="var(--accent)"/><circle cx="520.0" cy="49.5" r="3" fill="var(--accent)"/>
+  </svg>
+  <p class="muted">5 scans · latest 45/100</p>
+</div>
+<div class="subcard">
+  <h3><span class="i18n" data-en="Detected Technologies" data-th="เทคโนโลยีที่ตรวจพบ"><span class="en">Detected Technologies</span><span class="th">เทคโนโลยีที่ตรวจพบ</span></span></h3>
+  <div class="techrow"><span class="tech">nginx <b>1.18.0</b></span><span class="tech">jquery <b>1.7.1</b></span><span class="tech">bootstrap <b>3.3.7</b></span><span class="tech">php <b>7.4.3</b></span></div>
+</div>
+<div class="subcard">
+  <h3><span class="i18n" data-en="Known CVEs (NVD + EPSS)" data-th="ช่องโหว่ที่รู้จัก (NVD + EPSS)"><span class="en">Known CVEs (NVD + EPSS)</span><span class="th">ช่องโหว่ที่รู้จัก (NVD + EPSS)</span></span></h3>
+  <div class="tablescroll"><table class="cvetable">
+    <thead><tr><th></th><th>CVE</th><th><span class="i18n" data-en="Detected Technologies" data-th="เทคโนโลยีที่ตรวจพบ"><span class="en">Detected Technologies</span><span class="th">เทคโนโลยีที่ตรวจพบ</span></span></th><th><span class="i18n" data-en="CVSS" data-th="CVSS"><span class="en">CVSS</span><span class="th">CVSS</span></span></th><th><span class="i18n" data-en="EPSS" data-th="EPSS"><span class="en">EPSS</span><span class="th">EPSS</span></span></th><th><span class="i18n" data-en="Exploit priority" data-th="ลำดับความเสี่ยงถูกโจมตี"><span class="en">Exploit priority</span><span class="th">ลำดับความเสี่ยงถูกโจมตี</span></span></th></tr></thead>
+    <tbody>
+<tr>
+  <td><span class="sev" style="background:#f59e0b">Medium</span></td>
+  <td class="mono">CVE-2020-11023 <a href="https://nvd.nist.gov/vuln/detail/CVE-2020-11023" target="_blank" rel="noopener">ref</a></td>
+  <td>jquery 1.7.1</td>
+  <td>6.9</td>
+  <td>0.838</td>
+  <td><div class="pbar"><div style="width:76%"></div></div></td>
+</tr>
+<tr>
+  <td><span class="sev" style="background:#f59e0b">Medium</span></td>
+  <td class="mono">CVE-2019-8331 <a href="https://nvd.nist.gov/vuln/detail/CVE-2019-8331" target="_blank" rel="noopener">ref</a></td>
+  <td>bootstrap 3.3.7</td>
+  <td>6.1</td>
+  <td>0.169</td>
+  <td><div class="pbar"><div style="width:38%"></div></div></td>
+</tr></tbody>
+  </table></div>
+</div>
+<div class="subcard">
+  <h3><span class="i18n" data-en="Attack Surface" data-th="พื้นผิวการโจมตี"><span class="en">Attack Surface</span><span class="th">พื้นผิวการโจมตี</span></span> <span class="muted">(5 Endpoints discovered)</span></h3>
+  <div class="tablescroll"><table class="eptable">
+    <thead><tr><th>Method</th><th>URL</th><th><span class="i18n" data-en="Parameters" data-th="พารามิเตอร์"><span class="en">Parameters</span><span class="th">พารามิเตอร์</span></span></th><th><span class="i18n" data-en="Forms" data-th="ฟอร์ม"><span class="en">Forms</span><span class="th">ฟอร์ม</span></span></th></tr></thead>
+    <tbody>
+<tr>
+  <td class="mono">GET</td>
+  <td class="mono urlcell">https://demo.app/api/users?role=admin</td>
+  <td>role</td>
+  <td>0</td>
+</tr>
+<tr>
+  <td class="mono">GET</td>
+  <td class="mono urlcell">https://demo.app/item?id=1</td>
+  <td>id</td>
+  <td>0</td>
+</tr>
+<tr>
+  <td class="mono">POST</td>
+  <td class="mono urlcell">https://demo.app/login</td>
+  <td>—</td>
+  <td>1</td>
+</tr>
+<tr>
+  <td class="mono">GET</td>
+  <td class="mono urlcell">https://demo.app/search?q=test</td>
+  <td>q</td>
+  <td>0</td>
+</tr>
+<tr>
+  <td class="mono">GET</td>
+  <td class="mono urlcell">https://demo.app/</td>
+  <td>—</td>
+  <td>0</td>
+</tr></tbody>
+  </table></div>
+</div><div class="subcard"><h3><span class="i18n" data-en="Detailed Findings" data-th="รายละเอียดสิ่งที่ตรวจพบ"><span class="en">Detailed Findings</span><span class="th">รายละเอียดสิ่งที่ตรวจพบ</span></span></h3><h4 class="catname">XSS Vulnerabilities <span class="muted">(2)</span></h4>
+<div class="finding" style="--sev:#ef4444">
+  <div class="finding-head">
+    <span class="sev">Critical</span>
+    <span class="finding-title">DOM-based / executed XSS: injected script fired a dialog</span>
+    <span class="vbadge conf-ok"><span class="i18n" data-en="Confirmed" data-th="ยืนยันแล้ว"><span class="en">Confirmed</span><span class="th">ยืนยันแล้ว</span></span></span>
+  </div>
+  <div class="finding-body">
+    <div class="frow"><span class="fk"><span class="i18n" data-en="Location" data-th="ตำแหน่ง"><span class="en">Location</span><span class="th">ตำแหน่ง</span></span></span><span class="fv mono">https://demo.app/#/profile (param: name)</span></div>
+    <div class="frow"><span class="fk"><span class="i18n" data-en="Impact" data-th="ผลกระทบ"><span class="en">Impact</span><span class="th">ผลกระทบ</span></span></span><span class="fv">Arbitrary JS executes in victim browser</span></div>
+    <div class="frow"><span class="fk"><span class="i18n" data-en="Recommendation" data-th="คำแนะนำ"><span class="en">Recommendation</span><span class="th">คำแนะนำ</span></span></span><span class="fv">Avoid innerHTML/eval, add CSP</span></div>
+    <div class="frow"><span class="fk"><span class="i18n" data-en="Evidence" data-th="หลักฐาน"><span class="en">Evidence</span><span class="th">หลักฐาน</span></span></span><span class="fv mono">alert() fired after render</span></div>
+    <div class="frow"><span class="fk"><span class="i18n" data-en="Confidence" data-th="ความเชื่อมั่น"><span class="en">Confidence</span><span class="th">ความเชื่อมั่น</span></span></span>
+      <span class="fv"><span class="confbar"><span style="width:95%"></span></span> 95%</span></div>
+  </div>
+</div>
+<div class="finding" style="--sev:#f97316">
+  <div class="finding-head">
+    <span class="sev">High</span>
+    <span class="finding-title">Reflected XSS: payload reflected without output encoding</span>
+    <span class="vbadge conf-ok"><span class="i18n" data-en="Confirmed" data-th="ยืนยันแล้ว"><span class="en">Confirmed</span><span class="th">ยืนยันแล้ว</span></span></span>
+  </div>
+  <div class="finding-body">
+    <div class="frow"><span class="fk"><span class="i18n" data-en="Location" data-th="ตำแหน่ง"><span class="en">Location</span><span class="th">ตำแหน่ง</span></span></span><span class="fv mono">https://demo.app/search?q= (param: q)</span></div>
+    <div class="frow"><span class="fk"><span class="i18n" data-en="Impact" data-th="ผลกระทบ"><span class="en">Impact</span><span class="th">ผลกระทบ</span></span></span><span class="fv">Attacker script executes in victim browser</span></div>
+    <div class="frow"><span class="fk"><span class="i18n" data-en="Recommendation" data-th="คำแนะนำ"><span class="en">Recommendation</span><span class="th">คำแนะนำ</span></span></span><span class="fv">Context-aware encoding + CSP</span></div>
+    <div class="frow"><span class="fk"><span class="i18n" data-en="Evidence" data-th="หลักฐาน"><span class="en">Evidence</span><span class="th">หลักฐาน</span></span></span><span class="fv mono">payload reflected unescaped | validated: marker reflected unescaped</span></div>
+    <div class="frow"><span class="fk"><span class="i18n" data-en="Confidence" data-th="ความเชื่อมั่น"><span class="en">Confidence</span><span class="th">ความเชื่อมั่น</span></span></span>
+      <span class="fv"><span class="confbar"><span style="width:90%"></span></span> 90%</span></div>
+  </div>
+</div><h4 class="catname">SQL Injection <span class="muted">(1)</span></h4>
+<div class="finding" style="--sev:#ef4444">
+  <div class="finding-head">
+    <span class="sev">Critical</span>
+    <span class="finding-title">SQL injection: database error triggered by injected input</span>
+    <span class="vbadge conf-ok"><span class="i18n" data-en="Confirmed" data-th="ยืนยันแล้ว"><span class="en">Confirmed</span><span class="th">ยืนยันแล้ว</span></span></span>
+  </div>
+  <div class="finding-body">
+    <div class="frow"><span class="fk"><span class="i18n" data-en="Location" data-th="ตำแหน่ง"><span class="en">Location</span><span class="th">ตำแหน่ง</span></span></span><span class="fv mono">https://demo.app/item?id= (param: id)</span></div>
+    <div class="frow"><span class="fk"><span class="i18n" data-en="Impact" data-th="ผลกระทบ"><span class="en">Impact</span><span class="th">ผลกระทบ</span></span></span><span class="fv">Database contents may be read or modified</span></div>
+    <div class="frow"><span class="fk"><span class="i18n" data-en="Recommendation" data-th="คำแนะนำ"><span class="en">Recommendation</span><span class="th">คำแนะนำ</span></span></span><span class="fv">Use parameterized queries</span></div>
+    <div class="frow"><span class="fk"><span class="i18n" data-en="Evidence" data-th="หลักฐาน"><span class="en">Evidence</span><span class="th">หลักฐาน</span></span></span><span class="fv mono">error signature &#x27;sql syntax&#x27; | validated: boolean/error differential</span></div>
+    <div class="frow"><span class="fk"><span class="i18n" data-en="Confidence" data-th="ความเชื่อมั่น"><span class="en">Confidence</span><span class="th">ความเชื่อมั่น</span></span></span>
+      <span class="fv"><span class="confbar"><span style="width:85%"></span></span> 85%</span></div>
+  </div>
+</div><h4 class="catname">Security Headers <span class="muted">(2)</span></h4>
+<div class="finding" style="--sev:#f97316">
+  <div class="finding-head">
+    <span class="sev">High</span>
+    <span class="finding-title">Missing HSTS - website vulnerable to protocol-downgrade / MITM</span>
+    
+  </div>
+  <div class="finding-body">
+    <div class="frow"><span class="fk"><span class="i18n" data-en="Location" data-th="ตำแหน่ง"><span class="en">Location</span><span class="th">ตำแหน่ง</span></span></span><span class="fv mono">https://demo.app/</span></div>
+    <div class="frow"><span class="fk"><span class="i18n" data-en="Impact" data-th="ผลกระทบ"><span class="en">Impact</span><span class="th">ผลกระทบ</span></span></span><span class="fv">Attackers can force plaintext connections</span></div>
+    <div class="frow"><span class="fk"><span class="i18n" data-en="Recommendation" data-th="คำแนะนำ"><span class="en">Recommendation</span><span class="th">คำแนะนำ</span></span></span><span class="fv">Add Strict-Transport-Security header</span></div>
+    <div class="frow"><span class="fk"><span class="i18n" data-en="Evidence" data-th="หลักฐาน"><span class="en">Evidence</span><span class="th">หลักฐาน</span></span></span><span class="fv mono">Header absent</span></div>
+    <div class="frow"><span class="fk"><span class="i18n" data-en="Confidence" data-th="ความเชื่อมั่น"><span class="en">Confidence</span><span class="th">ความเชื่อมั่น</span></span></span>
+      <span class="fv"><span class="confbar"><span style="width:95%"></span></span> 95%</span></div>
+  </div>
+</div>
+<div class="finding" style="--sev:#f97316">
+  <div class="finding-head">
+    <span class="sev">High</span>
+    <span class="finding-title">Missing CSP - weaker defense against XSS</span>
+    
+  </div>
+  <div class="finding-body">
+    <div class="frow"><span class="fk"><span class="i18n" data-en="Location" data-th="ตำแหน่ง"><span class="en">Location</span><span class="th">ตำแหน่ง</span></span></span><span class="fv mono">https://demo.app/</span></div>
+    <div class="frow"><span class="fk"><span class="i18n" data-en="Impact" data-th="ผลกระทบ"><span class="en">Impact</span><span class="th">ผลกระทบ</span></span></span><span class="fv">Injected scripts run without a policy backstop</span></div>
+    <div class="frow"><span class="fk"><span class="i18n" data-en="Recommendation" data-th="คำแนะนำ"><span class="en">Recommendation</span><span class="th">คำแนะนำ</span></span></span><span class="fv">Add Content-Security-Policy</span></div>
+    
+    <div class="frow"><span class="fk"><span class="i18n" data-en="Confidence" data-th="ความเชื่อมั่น"><span class="en">Confidence</span><span class="th">ความเชื่อมั่น</span></span></span>
+      <span class="fv"><span class="confbar"><span style="width:95%"></span></span> 95%</span></div>
+  </div>
+</div><h4 class="catname">Cookie Security <span class="muted">(1)</span></h4>
+<div class="finding" style="--sev:#f59e0b">
+  <div class="finding-head">
+    <span class="sev">Medium</span>
+    <span class="finding-title">Cookie &quot;session&quot; missing HttpOnly flag</span>
+    
+  </div>
+  <div class="finding-body">
+    <div class="frow"><span class="fk"><span class="i18n" data-en="Location" data-th="ตำแหน่ง"><span class="en">Location</span><span class="th">ตำแหน่ง</span></span></span><span class="fv mono">https://demo.app/</span></div>
+    <div class="frow"><span class="fk"><span class="i18n" data-en="Impact" data-th="ผลกระทบ"><span class="en">Impact</span><span class="th">ผลกระทบ</span></span></span><span class="fv">Cookie readable by JavaScript</span></div>
+    <div class="frow"><span class="fk"><span class="i18n" data-en="Recommendation" data-th="คำแนะนำ"><span class="en">Recommendation</span><span class="th">คำแนะนำ</span></span></span><span class="fv">Set HttpOnly</span></div>
+    
+    <div class="frow"><span class="fk"><span class="i18n" data-en="Confidence" data-th="ความเชื่อมั่น"><span class="en">Confidence</span><span class="th">ความเชื่อมั่น</span></span></span>
+      <span class="fv"><span class="confbar"><span style="width:90%"></span></span> 90%</span></div>
+  </div>
+</div><h4 class="catname">Known Vulnerabilities (CVE) <span class="muted">(2)</span></h4>
+<div class="finding" style="--sev:#f59e0b">
+  <div class="finding-head">
+    <span class="sev">Medium</span>
+    <span class="finding-title">jquery 1.7.1 — CVE-2020-11023 (CVSS 6.9, EPSS 0.84)</span>
+    
+  </div>
+  <div class="finding-body">
+    <div class="frow"><span class="fk"><span class="i18n" data-en="Location" data-th="ตำแหน่ง"><span class="en">Location</span><span class="th">ตำแหน่ง</span></span></span><span class="fv mono">https://demo.app/</span></div>
+    <div class="frow"><span class="fk"><span class="i18n" data-en="Impact" data-th="ผลกระทบ"><span class="en">Impact</span><span class="th">ผลกระทบ</span></span></span><span class="fv">Passing HTML with option elements may execute untrusted code</span></div>
+    <div class="frow"><span class="fk"><span class="i18n" data-en="Recommendation" data-th="คำแนะนำ"><span class="en">Recommendation</span><span class="th">คำแนะนำ</span></span></span><span class="fv">Update jquery beyond 1.7.1</span></div>
+    
+    <div class="frow"><span class="fk"><span class="i18n" data-en="Confidence" data-th="ความเชื่อมั่น"><span class="en">Confidence</span><span class="th">ความเชื่อมั่น</span></span></span>
+      <span class="fv"><span class="confbar"><span style="width:60%"></span></span> 60%</span></div>
+  </div>
+</div>
+<div class="finding" style="--sev:#f59e0b">
+  <div class="finding-head">
+    <span class="sev">Medium</span>
+    <span class="finding-title">bootstrap 3.3.7 — CVE-2019-8331 (CVSS 6.1, EPSS 0.17)</span>
+    
+  </div>
+  <div class="finding-body">
+    <div class="frow"><span class="fk"><span class="i18n" data-en="Location" data-th="ตำแหน่ง"><span class="en">Location</span><span class="th">ตำแหน่ง</span></span></span><span class="fv mono">https://demo.app/</span></div>
+    <div class="frow"><span class="fk"><span class="i18n" data-en="Impact" data-th="ผลกระทบ"><span class="en">Impact</span><span class="th">ผลกระทบ</span></span></span><span class="fv">XSS in the tooltip/popover data-template attribute</span></div>
+    <div class="frow"><span class="fk"><span class="i18n" data-en="Recommendation" data-th="คำแนะนำ"><span class="en">Recommendation</span><span class="th">คำแนะนำ</span></span></span><span class="fv">Update bootstrap beyond 3.3.7</span></div>
+    
+    <div class="frow"><span class="fk"><span class="i18n" data-en="Confidence" data-th="ความเชื่อมั่น"><span class="en">Confidence</span><span class="th">ความเชื่อมั่น</span></span></span>
+      <span class="fv"><span class="confbar"><span style="width:60%"></span></span> 60%</span></div>
+  </div>
+</div></div></section>
+
+<section class="card">
+  <h2><span class="i18n" data-en="Methodology" data-th="วิธีการตรวจสอบ"><span class="en">Methodology</span><span class="th">วิธีการตรวจสอบ</span></span></h2>
+  <div class="bi"><p class="en">The target was crawled to map its attack surface, fingerprinted for known technologies, correlated against the NVD/EPSS CVE databases, and probed with an adaptive agent that selects payloads based on each response. Candidate findings were re-validated with proof-of-concept checks to reduce false positives.</p><p class="th">ระบบทำการ crawl เป้าหมายเพื่อทำแผนผังพื้นผิวการโจมตี ตรวจจับเทคโนโลยีที่ใช้ เทียบกับฐานข้อมูลช่องโหว่ NVD/EPSS และทดสอบด้วยเอเจนต์ที่เลือก payload ตามการตอบสนองแต่ละครั้ง จากนั้นยืนยันผลด้วย PoC เพื่อลดผลบวกลวง</p></div>
+</section>
+
+<section class="card disclaimer">
+  <h2><span class="i18n" data-en="Legal Disclaimer" data-th="ข้อจำกัดความรับผิดชอบ"><span class="en">Legal Disclaimer</span><span class="th">ข้อจำกัดความรับผิดชอบ</span></span></h2>
+  <div class="bi"><p class="en">This report is intended solely for authorized security testing of systems owned or explicitly permitted by the requester. Do not use these findings or techniques against systems you do not own or lack written permission to test. Results are point-in-time and provided without warranty.</p><p class="th">รายงานนี้จัดทำขึ้นเพื่อการทดสอบความปลอดภัยของระบบที่ผู้ร้องขอเป็นเจ้าของหรือได้รับอนุญาตอย่างชัดเจนเท่านั้น ห้ามนำผลหรือเทคนิคไปใช้กับระบบที่ไม่ได้เป็นเจ้าของหรือไม่ได้รับอนุญาตเป็นลายลักษณ์อักษร ผลลัพธ์เป็นข้อมูล ณ ช่วงเวลาที่ตรวจสอบและไม่มีการรับประกันใด ๆ</p></div>
+  <p class="foot">© 2026 Independent Security Audit · Agentic Security Audit 0.2.0</p>
+</section>
+</main>
+<script>
+(function(){
+  var root=document.documentElement;
+  // Theme: respect saved choice, else OS preference.
+  var saved=localStorage.getItem('audit-theme');
+  if(saved){root.setAttribute('data-theme',saved);}
+  else if(window.matchMedia&&matchMedia('(prefers-color-scheme:dark)').matches){root.setAttribute('data-theme','dark');}
+  function syncThemeBtn(){document.getElementById('themebtn').textContent=root.getAttribute('data-theme')==='dark'?'☀️':'🌙';}
+  document.getElementById('themebtn').addEventListener('click',function(){
+    var t=root.getAttribute('data-theme')==='dark'?'light':'dark';
+    root.setAttribute('data-theme',t); localStorage.setItem('audit-theme',t); syncThemeBtn();
+  });
+  syncThemeBtn();
+  // Language segmented control.
+  var seg=document.getElementById('langseg');
+  var savedLang=localStorage.getItem('audit-lang'); if(savedLang){root.setAttribute('data-lang',savedLang);}
+  function syncLangBtns(){
+    var cur=root.getAttribute('data-lang');
+    seg.querySelectorAll('button').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-lang')===cur);});
+  }
+  seg.addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b)return;
+    var l=b.getAttribute('data-lang'); root.setAttribute('data-lang',l);
+    localStorage.setItem('audit-lang',l); syncLangBtns();
+  });
+  syncLangBtns();
+})();
+</script>
+</body></html>
