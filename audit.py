@@ -12,6 +12,9 @@ import socket
 import ssl
 from urllib.parse import urlparse
 from datetime import datetime
+from dotenv import load_dotenv
+
+load_dotenv()
 
 # Audit Configuration
 AUDITOR_NAME = "Peeraphat Micranuch"
