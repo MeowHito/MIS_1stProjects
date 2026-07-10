@@ -29,6 +29,44 @@
 
 ---
 
+## 🌸 ฮารุ (Haru) — สั่งงานด้วยเสียง
+
+ผู้ช่วยเสียงที่ให้คุณ **พูดสั่ง** แทนการพิมพ์คำสั่ง พูดคำปลุก **"ฮารุ"** ตามด้วยสิ่งที่ต้องการ
+
+```bash
+python haru.py                 # โหมดเสียง (ต้องมีไมโครโฟน)
+python haru.py --text          # โหมดพิมพ์ (ทดสอบได้โดยไม่ต้องมีไมค์)
+python haru.py --once "ฮารุ รันเทสให้หน่อย"   # สั่งครั้งเดียว
+```
+
+**ตัวอย่างคำสั่ง:**
+
+| พูดว่า | ฮารุจะ |
+|--------|--------|
+| "ฮารุ รันเทสให้หน่อย" | รันการทดสอบเว็บใน `targets.txt` |
+| "ฮารุ เปิด google chrome" | เปิด Chrome (หรือ safari/finder/vscode) |
+| "ฮารุ เปิดรายงาน" | เปิดรายงาน HTML ล่าสุด |
+| "ฮารุ เปิดเว็บ example.com" | เปิดเว็บไซต์ |
+| "ฮารุ เพิ่มเป้าหมาย example.com" | เพิ่ม URL ลง `targets.txt` |
+| "ฮารุ เป้าหมายมีอะไรบ้าง" | อ่านรายการเป้าหมาย |
+| "ฮารุ คะแนนล่าสุด" | บอกคะแนนความปลอดภัยล่าสุด |
+| "ฮารุ ช่วยเหลือ" / "ฮารุ หยุด" | ดูคำสั่งทั้งหมด / ปิดฮารุ |
+
+**การติดตั้ง (สำหรับโหมดเสียง):**
+```bash
+# macOS
+brew install portaudio
+pip install SpeechRecognition PyAudio
+```
+
+- **ถอดเสียง:** ใช้ OpenAI Whisper เมื่อมี `OPENAI_API_KEY`, ไม่งั้นใช้ Google STT (ฟรี)
+- **เข้าใจคำสั่ง:** ใช้ AI เมื่อมี key (พูดเป็นภาษาธรรมชาติได้), ไม่งั้นจับคีย์เวิร์ดไทย/อังกฤษ
+- **พูดตอบ:** เสียงภาษาไทยผ่าน `say` บน macOS (ไม่ต้องติดตั้งเพิ่ม)
+- **ความปลอดภัย:** ฮารุทำได้เฉพาะคำสั่งใน**รายการที่อนุญาต**เท่านั้น ไม่รันคำสั่ง shell ตามอำเภอใจ
+- ถ้ายังไม่ได้ติดตั้งไมค์/ไลบรารี ฮารุจะ**สลับไปโหมดพิมพ์ให้อัตโนมัติ**
+
+---
+
 ## 🚀 การติดตั้ง
 
 ```bash
@@ -101,7 +139,8 @@ Auditor(cfg).run(["https://example.com"])
 ## 🧱 โครงสร้างโปรเจกต์
 
 ```
-audit.py                     # CLI entrypoint
+audit.py                     # CLI entrypoint (การสแกน)
+haru.py                      # 🌸 entrypoint ผู้ช่วยเสียงฮารุ
 security_audit/
 ├── config.py                # การตั้งค่า (ScanConfig)
 ├── models.py                # Finding, Endpoint, TargetResult, การให้คะแนน
@@ -115,6 +154,7 @@ security_audit/
 ├── history.py               # ฟีเจอร์ 6: SQLite time-series + regression
 ├── insights.py              # บทสรุปผู้บริหารสองภาษา
 ├── report_html.py           # ★ รายงาน HTML สองภาษา + ธีม
+├── assistant.py             # 🌸 ฮารุ: STT + intent + สั่งงานด้วยเสียง
 ├── core.py                  # ตัวประสานงาน (orchestrator)
 └── scanners/                # headers / ssl_tls / cookies / info_disclosure / cors
 report/
@@ -173,6 +213,6 @@ Computer Fraud and Abuse Act (สหรัฐฯ), Computer Misuse Act (UK)
 
 ## ผู้พัฒนา
 
-Narongpol Chunu · Computer Science Student
+Narongpol Chunu · รหัส 6704101320 · หนึ่งในกรรมการบริษัท Action.in.th (https://action.in.th)
 
 Made with ❤️ — ตรวจสอบอย่างมีจริยธรรม (ethical security testing)

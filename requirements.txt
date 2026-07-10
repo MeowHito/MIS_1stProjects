@@ -6,3 +6,10 @@ python-dotenv>=1.0.0
 # Optional: headless-browser DOM-XSS / SPA scanning (enable with --browser).
 # After installing, also run:  python -m playwright install chromium
 # playwright>=1.40.0
+
+# Optional: ฮารุ (Haru) voice assistant — `python haru.py`
+# Needs a microphone. On macOS: `brew install portaudio` first.
+# SpeechRecognition>=3.10.0
+# PyAudio>=0.2.13
+# Text-to-speech works out of the box on macOS via `say`; elsewhere optionally:
+# pyttsx3>=2.90

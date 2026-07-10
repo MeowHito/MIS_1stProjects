@@ -11,10 +11,10 @@ load_dotenv()
 
 # Report / branding metadata.
 AUDITOR_NAME = os.getenv("AUDITOR_NAME", "Narongpol Chunu")
-AUDITOR_ROLE = os.getenv("AUDITOR_ROLE", "Freelance Security Consultant")
+AUDITOR_ROLE = os.getenv("AUDITOR_ROLE", "หนึ่งในกรรมการบริษัท Action.in.th")
 TOOL_NAME = "Agentic Security Audit"
 TOOL_VERSION = "0.2.0"
-COMPANY_NAME = os.getenv("COMPANY_NAME", "Independent Security Audit")
+COMPANY_NAME = os.getenv("COMPANY_NAME", "Action.in.th (https://action.in.th)")
 
 
 @dataclass

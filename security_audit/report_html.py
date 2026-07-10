@@ -175,7 +175,7 @@ class HtmlReport:
   <p class="lead">{_t('subtitle')}</p>
   <div class="meta">
     <div><span class="k">{_t('generated')}</span><span class="v">{now}</span></div>
-    <div><span class="k">{_t('auditor')}</span><span class="v">{_esc(cfg.AUDITOR_NAME)}</span></div>
+    <div><span class="k">{_t('auditor')}</span><span class="v">{_esc(cfg.AUDITOR_NAME)} · {_esc(cfg.AUDITOR_ROLE)}</span></div>
     <div><span class="k">{_t('tool')}</span><span class="v">{_esc(cfg.TOOL_NAME)} {_esc(cfg.TOOL_VERSION)}</span></div>
   </div>
 </section>"""
