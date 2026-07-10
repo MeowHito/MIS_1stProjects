@@ -1,218 +1,165 @@
-# 🛡️ Agentic Web Security Audit
+# AI-SecurityAudit 🛡️
 
-[![Python Version](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
-[![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.2.0-orange.svg)](#)
+สแกนเนอร์ความปลอดภัยเว็บที่ "คิดเองได้" ไม่ได้ยิง payload ตาม list ตายตัวเหมือนเครื่องมือทั่วไป แต่ปล่อยให้ AI ทำตัวเป็นนักเจาะระบบ คอยอ่านผลตอบกลับทีละครั้งแล้วตัดสินใจเองว่าจะลองอะไรต่อ เจอของน่าสงสัยก็ขุดลึกลงไปอีก พอเจอช่องโหว่แล้วยังไม่รีบสรุป มันจะลองพิสูจน์ซ้ำก่อนว่าเป็นของจริงหรือแค่สัญญาณหลอก
 
-เครื่องมือตรวจสอบความปลอดภัยเว็บแอปพลิเคชันแบบอัตโนมัติ ที่ผสาน **AI agent**,
-การ **crawl หาพื้นผิวการโจมตี**, การเทียบ **CVE จริง (NVD + EPSS)**, การ **ยืนยันผลด้วย PoC**
-เพื่อลดผลบวกลวง และออกรายงานเป็น **HTML สองภาษา (ไทย/อังกฤษ) พร้อมธีมมืด–สว่าง อ่านง่าย ตัวอักษรใหญ่**
+สุดท้ายได้ออกมาเป็นรายงาน HTML สองภาษา (ไทย/อังกฤษ) สลับธีมมืด-สว่างได้ อ่านสบายตา และที่พิเศษกว่านั้น — **สั่งงานทั้งหมดด้วยเสียงภาษาไทยได้** ผ่านผู้ช่วยชื่อ "ฮารุ"
 
-> ⚠️ **ใช้กับระบบที่คุณเป็นเจ้าของหรือได้รับอนุญาตเป็นลายลักษณ์อักษรเท่านั้น**
-> เครื่องมือนี้ทำ active scanning (ยิง payload, probe ไฟล์) จริง
+> ⚠️ ใช้กับเว็บที่คุณเป็นเจ้าของหรือได้รับอนุญาตเท่านั้นนะครับ เครื่องมือนี้ยิงของจริง ไม่ใช่จำลอง
 
 ---
 
-## ✨ ฟีเจอร์หลัก (v0.2)
+## ทำไมมันถึงไม่เหมือนสแกนเนอร์ทั่วไป
 
-| # | ฟีเจอร์ | โมดูล | รายละเอียด |
-|---|---------|-------|-----------|
-| 1 | **Agentic Pentest (ReAct loop)** | `agent.py` | เอเจนต์ดู response แต่ละครั้งแล้วเลือก payload ถัดไปเอง (LLM-guided) แทนการยิง list ตายตัว มี fallback แบบ deterministic เมื่อไม่มี API key |
-| 2 | **DOM-XSS + SPA (headless browser)** | `browser.py` | ใช้ Playwright รัน JS จริง ดักจับ `alert()` ที่ execute จริง และตาม route ของ SPA (เปิดด้วย `--browser`, optional) |
-| 3 | **Auto-crawl + Attack Surface Mapping** | `crawler.py` | spider ทั้งเว็บเอง หา endpoint / parameter / form รวมถึง endpoint ที่อ้างใน JS (fetch/axios) — ไม่ต้องพิมพ์ URL เอง |
-| 4 | **CVE / Exploit Correlation** | `cve.py`, `fingerprint.py` | fingerprint tech stack แล้วเทียบเวอร์ชันกับ **NVD** ผ่าน CPE range จริง + ดึง **EPSS** มาคำนวณ exploitability priority |
-| 5 | **False-Positive Reduction (PoC validation)** | `agent.py` | ทุก finding แบบ active/agent จะถูกทดสอบซ้ำด้วย marker/PoC เพื่อยืนยัน (`confirmed` / `false_positive`) ก่อนใส่รายงาน |
-| 6 | **Posture Time-series + Regression** | `history.py` | เก็บผลทุกครั้งลง SQLite, แสดงกราฟคะแนนตามเวลา และแจ้งเตือนเมื่อคะแนนตก (ใช้ gate CI/CD ได้) |
-| ★ | **รายงาน HTML สองภาษา + ธีม** | `report_html.py` | ไฟล์ HTML เดี่ยว ๆ (ฝัง CSS/JS ครบ) สลับ ไทย/อังกฤษ/สองภาษา และ มืด/สว่าง ตัวอักษรใหญ่ อ่านง่าย |
+สแกนเนอร์ฟรีส่วนใหญ่ทำงานแบบ checklist คือมี payload อยู่ในไฟล์ ยิงทีละอัน เจอ pattern ตรงก็บอกว่าเจอช่องโหว่ ปัญหาคือมัน "โง่" ตรงที่ไม่เข้าใจบริบท ยิงเหมือนเดิมทุกเว็บ และแจ้ง false positive เยอะมาก
 
-ยังคงตรวจ **Security Headers, SSL/TLS, Cookies, Information Disclosure, CORS** เหมือนเดิม
+โปรเจกต์นี้แก้ปัญหาเหล่านั้นด้วยแนวคิดที่ใหม่กว่า:
+
+### 🤖 Agentic Pentest — เอเจนต์ที่ปรับกลยุทธ์เองแบบ ReAct
+แทนที่จะยิง payload ชุดเดิม เอเจนต์จะดูว่าเว็บตอบอะไรกลับมา (สะท้อน input ไหม? มี error แปลก ๆ ไหม? ความยาว response เปลี่ยนไหม?) แล้ว "คิดต่อ" ว่ารอบถัดไปควรลองอะไรถึงจะยืนยันช่องโหว่ได้ เหมือนมีนักเจาะระบบตัวจริงนั่งลองทีละสเต็ป ไม่ใช่หุ่นยนต์ยิงมั่ว
+
+### ✅ PoC Validation — ตัดข่าวลวงทิ้งก่อนเข้ารายงาน
+จุดอ่อนที่สุดของสแกนเนอร์อัตโนมัติคือ false positive พอเจอสิ่งที่น่าสงสัย ระบบจะส่งให้เอเจนต์อีกตัวลองสร้าง proof-of-concept ยิงซ้ำด้วย marker เฉพาะ ถ้าพิสูจน์ได้จริงถึงติดป้าย "ยืนยันแล้ว" ถ้าไม่ผ่านก็โยนทิ้งหรือติดป้าย "อาจเป็นผลบวกลวง" รายงานเลยสะอาด เชื่อถือได้
+
+### 🔎 CVE Correlation ที่แม่นระดับเวอร์ชัน
+ตรวจ fingerprint ว่าเว็บใช้อะไร (nginx, jQuery, Bootstrap, PHP ฯลฯ) แล้วเทียบกับฐานข้อมูล NVD ผ่าน **CPE version range จริง** ไม่ใช่แค่ค้นด้วยคำ (ซึ่งพลาดบ่อย) จากนั้นดึงคะแนน **EPSS** มาคำนวณว่าช่องโหว่ไหนมีโอกาสถูกโจมตีจริงมากที่สุด รายงานเลยไม่ได้บอกแค่ "อาจมีช่องโหว่" แต่บอกได้ว่า *"เว็บนี้ใช้ jQuery 1.7.1 ซึ่งโดน CVE-2020-11023 คะแนน EPSS 0.84 ควรรีบอัปเดต"*
+
+### 🕸️ Auto-Crawl + Attack Surface Mapping
+ไม่ต้องพิมพ์ URL ทีละหน้า ใส่แค่หน้าแรก มันจะไต่ทั้งเว็บเอง เก็บ endpoint / พารามิเตอร์ / ฟอร์ม แถมอ่าน JavaScript หา endpoint ที่ซ่อนอยู่ใน `fetch()` / `axios` แบบที่การ crawl HTML ธรรมดามองไม่เห็น (รองรับเว็บ SPA)
+
+### 🌐 DOM-XSS ด้วยเบราว์เซอร์จริง
+สแกนเนอร์ทั่วไปเช็คแค่ว่า payload สะท้อนกลับมาใน HTML ดิบ ซึ่งจับ XSS ที่เกิดจาก JavaScript ไม่ได้ โหมดนี้ใช้ Playwright เปิด Chromium จริง รัน JS จริง แล้วดักจับ `alert()` ที่ *ทำงานจริง* — คือ DOM-based XSS ของแท้ ไม่ใช่แค่เดา
+
+### 📈 ติดตามคะแนนความปลอดภัยข้ามเวลา + จับ Regression
+เก็บผลทุกครั้งลง SQLite วาดกราฟคะแนนตามเวลา ถ้า deploy ใหม่แล้วคะแนนตกหรือมีช่องโหว่โผล่เพิ่ม มันเตือนให้ทันที เอาไปเสียบใน CI/CD เพื่อกันไม่ให้โค้ดที่ทำให้ความปลอดภัยแย่ลงหลุดขึ้น production ได้
+
+### 📄 รายงาน HTML สองภาษา อ่านง่าย สลับธีมได้
+ทิ้ง PDF แข็ง ๆ ไปเลย รายงานเป็นไฟล์ HTML ไฟล์เดียวจบ (ฝัง CSS/JS ครบ เปิดที่ไหนก็ได้) กดสลับภาษาไทย/อังกฤษ/สองภาษา และธีมมืด/สว่างได้ทันที ตัวอักษรใหญ่ มี gauge คะแนน แถบระดับความรุนแรง ตาราง CVE กราฟแนวโน้ม ครบในหน้าเดียว
 
 ---
 
 ## 🌸 ฮารุ (Haru) — สั่งงานด้วยเสียง
 
-ผู้ช่วยเสียงที่ให้คุณ **พูดสั่ง** แทนการพิมพ์คำสั่ง พูดคำปลุก **"ฮารุ"** ตามด้วยสิ่งที่ต้องการ
+อันนี้ของเล่นชิ้นโปรด รันแล้วพูดสั่งได้เลย ไม่ต้องพิมพ์คำสั่ง เรียก "ฮารุ" นำหน้าแล้วสั่งต่อ:
 
-```bash
-python haru.py                 # โหมดเสียง (ต้องมีไมโครโฟน)
-python haru.py --text          # โหมดพิมพ์ (ทดสอบได้โดยไม่ต้องมีไมค์)
-python haru.py --once "ฮารุ รันเทสให้หน่อย"   # สั่งครั้งเดียว
-```
+- *"ฮารุ รันเทสให้หน่อย"* → เริ่มสแกนเว็บใน targets.txt
+- *"ฮารุ เปิด microsoft edge"* → เปิดโปรแกรมให้ (เปิดแอปอะไรก็ได้ที่ติดตั้งไว้)
+- *"ฮารุ เปิดรายงาน"* → เปิดรายงานล่าสุดในเบราว์เซอร์
+- *"ฮารุ คะแนนล่าสุด"* → บอกคะแนนความปลอดภัยครั้งล่าสุด
+- *"ฮารุ เพิ่มเป้าหมาย example.com"* → เพิ่มเว็บลงคิวสแกน
 
-**ตัวอย่างคำสั่ง:**
-
-| พูดว่า | ฮารุจะ |
-|--------|--------|
-| "ฮารุ รันเทสให้หน่อย" | รันการทดสอบเว็บใน `targets.txt` |
-| "ฮารุ เปิด microsoft edge" | เปิดโปรแกรมใดก็ได้ที่ติดตั้งไว้ (chrome/edge/firefox/safari/vscode/spotify...) |
-| "ฮารุ เปิดรายงาน" | เปิดรายงาน HTML ล่าสุด |
-| "ฮารุ เปิดเว็บ example.com" | เปิดเว็บไซต์ |
-| "ฮารุ เพิ่มเป้าหมาย example.com" | เพิ่ม URL ลง `targets.txt` |
-| "ฮารุ เป้าหมายมีอะไรบ้าง" | อ่านรายการเป้าหมาย |
-| "ฮารุ คะแนนล่าสุด" | บอกคะแนนความปลอดภัยล่าสุด |
-| "ฮารุ ช่วยเหลือ" / "ฮารุ หยุด" | ดูคำสั่งทั้งหมด / ปิดฮารุ |
-
-**การติดตั้ง (สำหรับโหมดเสียง):**
-```bash
-# macOS
-brew install portaudio
-pip install SpeechRecognition PyAudio
-```
-
-- **ถอดเสียง:** ใช้ OpenAI Whisper เมื่อมี `OPENAI_API_KEY`, ไม่งั้นใช้ Google STT (ฟรี)
-- **เข้าใจคำสั่ง:** ใช้ AI เมื่อมี key (พูดเป็นภาษาธรรมชาติได้), ไม่งั้นจับคีย์เวิร์ดไทย/อังกฤษ
-- **พูดตอบ:** เสียงภาษาไทยผ่าน `say` บน macOS (ไม่ต้องติดตั้งเพิ่ม)
-- **ความปลอดภัย:** ฮารุทำได้เฉพาะคำสั่งใน**รายการที่อนุญาต**เท่านั้น ไม่รันคำสั่ง shell ตามอำเภอใจ
-- ถ้ายังไม่ได้ติดตั้งไมค์/ไลบรารี ฮารุจะ**สลับไปโหมดพิมพ์ให้อัตโนมัติ**
+ฮารุถอดเสียงด้วย OpenAI Whisper (หรือ Google STT ฟรีถ้าไม่มี key) เข้าใจภาษาพูดธรรมชาติด้วย AI และพูดตอบกลับเป็นเสียงภาษาไทย เบื้องหลังมันทำได้เฉพาะคำสั่งที่ปลอดภัยเท่านั้น ไม่รันคำสั่ง shell มั่ว ๆ ตามที่ได้ยิน
 
 ---
 
-## 🚀 การติดตั้ง
+## ตัวอย่างผลรันจริง
+
+```
+🔍 https://map.action.in.th/
+  ⚡ Security Headers ...
+  🕸️  Crawling / mapping attack surface ...
+     found 11 endpoint(s)
+  🧬 Tech: nginx/1.24.0
+  📚 Correlating CVEs (NVD + EPSS) ...
+  🤖 Agentic pentest (LLM-guided) ...
+     0 finding(s) kept, 0 false positive(s) filtered
+
+  Security Score : 64/100  (High Risk)
+  Total findings : 8
+  Report         : report/security_audit_report.html
+```
+
+เปิดไฟล์ตัวอย่างเต็ม ๆ ที่โชว์ครบทุกฟีเจอร์ (CVE, DOM-XSS, กราฟแนวโน้ม) ได้ที่ `report/example_report.html`
+
+---
+
+## เริ่มใช้ใน 1 นาที
 
 ```bash
-# 1) virtual environment
-python3 -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
+git clone https://github.com/MeowHito/AI-SecurityAudit.git
+cd AI-SecurityAudit
 
-# 2) dependencies หลัก
+python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
-# 3) (ตัวเลือก) headless browser สำหรับ DOM-XSS
-pip install playwright && python -m playwright install chromium
+# ใส่ key ถ้าอยากได้ฟีเจอร์ AI (ไม่ใส่ก็ใช้ได้ ระบบมี fallback)
+cp .env.example .env      # แก้ OPENAI_API_KEY ในไฟล์
+
+echo "https://เว็บของคุณ.com" > targets.txt
+python audit.py
 ```
 
-### ตั้งค่า API Key (ตัวเลือก — สำหรับฟีเจอร์ AI)
+เสร็จแล้วเปิด `report/security_audit_report.html` ด้วยเบราว์เซอร์ได้เลย
 
-สร้างไฟล์ `.env` (ถูก ignore โดย git อยู่แล้ว):
-
+อยากสั่งด้วยเสียง? ติดตั้งเพิ่มนิดหน่อยแล้วรันฮารุ:
+```bash
+brew install portaudio            # macOS
+pip install SpeechRecognition PyAudio
+python haru.py                    # แล้วพูดได้เลย
+python haru.py --text             # หรือโหมดพิมพ์ถ้ายังไม่มีไมค์
 ```
-OPENAI_API_KEY=sk-...          # สำหรับ agent แบบ LLM-guided และบทสรุปผู้บริหารด้วย AI
-NVD_API_KEY=...                # (ไม่บังคับ) เพิ่ม rate limit ของ NVD
-```
-
-> ถ้าไม่ใส่ `OPENAI_API_KEY` หรือ key ใช้ไม่ได้ เครื่องมือจะ **ทำงานต่อได้ปกติ**
-> โดยใช้ตรรกะ deterministic แทน — agent, บทสรุป และรายงานยังออกครบทุกส่วน
 
 ---
 
-## ⚡ วิธีใช้งาน
+## คำสั่งที่ใช้บ่อย
 
 ```bash
-python audit.py                        # สแกน targets.txt (ไปป์ไลน์เต็ม)
-python audit.py -t https://example.com # สแกน URL เดียว
-python audit.py --no-agent --no-cve    # เร็วขึ้น (ตรวจ config อย่างเดียว)
-python audit.py --browser              # เพิ่ม DOM-XSS ด้วย headless browser
-python audit.py --max-pages 20         # จำกัดจำนวนหน้า crawl
+python audit.py                        # สแกนทุกเว็บใน targets.txt
+python audit.py -t https://site.com    # สแกนเว็บเดียว
+python audit.py --browser              # เปิดโหมด DOM-XSS ด้วยเบราว์เซอร์จริง
+python audit.py --no-agent --no-cve    # โหมดเร็ว เช็คแค่ config
+python audit.py --max-pages 30         # จำกัดจำนวนหน้าที่ crawl
 ```
 
-รายงานถูกเขียนไปที่ `report/security_audit_report.html` — เปิดด้วยเบราว์เซอร์ใดก็ได้
-แล้วใช้ปุ่มมุมบนขวาสลับ **ภาษา (EN / ไทย / สองภาษา)** และ **ธีม (สว่าง / มืด)**
-
-### ตัวเลือก CLI
-
-| Flag | ความหมาย |
-|------|----------|
-| `-t, --target URL` | ระบุ URL (ใส่ซ้ำได้) แทน `targets.txt` |
-| `-f, --targets-file` | ไฟล์รายการ URL (ค่าเริ่มต้น `targets.txt`) |
-| `-o, --output` | ตำแหน่งไฟล์รายงาน HTML |
-| `--no-crawl` | ปิดการ crawl |
-| `--no-cve` | ปิดการเทียบ CVE |
-| `--no-agent` | ปิดเอเจนต์ pentest |
-| `--no-validate` | ปิดการยืนยันผลด้วย PoC |
-| `--no-history` | ปิดการเก็บประวัติ/regression |
-| `--browser` | เปิด headless DOM-XSS (ต้องมี playwright) |
-| `--max-pages N` | จำกัดจำนวนหน้าที่ crawl |
-
-### ใช้เป็นไลบรารีในสคริปต์
-
-```python
-from security_audit.config import ScanConfig
-from security_audit.core import Auditor
-
-cfg = ScanConfig()
-cfg.report_path = "report/my_report.html"
-Auditor(cfg).run(["https://example.com"])
-```
+| Flag | ทำอะไร |
+|------|--------|
+| `-t URL` | ระบุเป้าหมายตรง ๆ (ใส่ซ้ำได้) |
+| `--browser` | เปิด DOM-XSS ด้วย Playwright |
+| `--no-agent` / `--no-cve` | ปิดเอเจนต์ / ปิดการเทียบ CVE ให้เร็วขึ้น |
+| `--no-validate` | ปิดการยืนยัน PoC |
+| `--max-pages N` | จำกัดจำนวนหน้า crawl |
 
 ---
 
-## 🧱 โครงสร้างโปรเจกต์
+## เบื้องหลังเขียนด้วยอะไร
+
+เขียนด้วย Python ล้วน โครงสร้างแยกเป็นโมดูลชัดเจน ทุกส่วนที่พึ่งบริการภายนอก (OpenAI, NVD, EPSS, Playwright) ออกแบบให้ทำงานต่อได้แม้ตัวนั้นใช้ไม่ได้ ถ้าไม่มี API key ก็สลับไปใช้ตรรกะแบบ deterministic แทน รายงานยังออกครบทุกครั้ง
 
 ```
-audit.py                     # CLI entrypoint (การสแกน)
-haru.py                      # 🌸 entrypoint ผู้ช่วยเสียงฮารุ
+audit.py            สแกน (CLI)
+haru.py             ผู้ช่วยเสียงฮารุ
 security_audit/
-├── config.py                # การตั้งค่า (ScanConfig)
-├── models.py                # Finding, Endpoint, TargetResult, การให้คะแนน
-├── http_client.py           # HTTP session แบบสุภาพ (rate-limit)
-├── llm.py                   # OpenAI client (SDK v1+) + JSON parsing
-├── crawler.py               # ฟีเจอร์ 3: crawl + attack surface
-├── fingerprint.py           # ตรวจ tech stack
-├── cve.py                   # ฟีเจอร์ 4: NVD + EPSS correlation
-├── agent.py                 # ฟีเจอร์ 1 + 5: ReAct pentest + PoC validation
-├── browser.py               # ฟีเจอร์ 2: Playwright DOM-XSS/SPA (optional)
-├── history.py               # ฟีเจอร์ 6: SQLite time-series + regression
-├── insights.py              # บทสรุปผู้บริหารสองภาษา
-├── report_html.py           # ★ รายงาน HTML สองภาษา + ธีม
-├── assistant.py             # 🌸 ฮารุ: STT + intent + สั่งงานด้วยเสียง
-├── core.py                  # ตัวประสานงาน (orchestrator)
-└── scanners/                # headers / ssl_tls / cookies / info_disclosure / cors
-report/
-├── security_audit_report.html   # รายงานล่าสุด
-└── history.sqlite3              # ฐานข้อมูลประวัติการสแกน
+├── agent.py        เอเจนต์ ReAct + ยืนยัน PoC
+├── crawler.py      ไต่เว็บ + ทำแผนผัง attack surface
+├── cve.py          เทียบ CVE ผ่าน NVD + EPSS
+├── fingerprint.py  ตรวจ tech stack
+├── browser.py      DOM-XSS ด้วย Playwright
+├── history.py      เก็บประวัติ + จับ regression (SQLite)
+├── report_html.py  รายงาน HTML สองภาษา + ธีม
+├── assistant.py    สมองของฮารุ (เสียง + เข้าใจคำสั่ง)
+└── scanners/       เช็ค headers / SSL / cookies / CORS ฯลฯ
 ```
 
----
-
-## 🧠 หมายเหตุการออกแบบ
-
-- **Graceful degradation** — ทุกส่วนที่พึ่งเครือข่าย/บริการภายนอก (LLM, NVD, EPSS,
-  Playwright) จะข้ามอย่างปลอดภัยเมื่อใช้ไม่ได้ โดยรายงานยังออกครบ
-- **ลด false positive** — finding แบบ active จะถูกยืนยันซ้ำ ถ้าไม่ผ่านจะถูกกรองออกหรือติดป้าย *false positive*
-- **CVE อิงเวอร์ชันจริง** — จับคู่ผ่าน CPE version range ของ NVD ไม่ใช่แค่ keyword จึงแม่นกับไลบรารีที่รู้เวอร์ชัน (เช่น jQuery, Bootstrap)
-- **การให้คะแนน** — เริ่มที่ 100 แล้วหัก Critical −20, High −10, Medium −5, Low −2
+อยากดูรายละเอียดการเอาไปวางบน AWS EC2 หรือรันเป็น cron อ่านได้ที่ [`deployment.md`](deployment.md)
 
 ---
 
-## ⚠️ ข้อจำกัด
+## 💬 สนใจโปรเจกต์นี้? คุยกันได้
 
-- ไม่ทดแทนเครื่องมือมืออาชีพ (Burp Suite, OWASP ZAP) — เป็นเลเยอร์ recon/triage อัตโนมัติ
-- ยังไม่รองรับส่วนที่ต้อง authentication (login area)
-- DOM-XSS/SPA ต้องติดตั้ง Playwright เพิ่ม
-- ผลเป็น point-in-time ควรสแกนซ้ำหลังการเปลี่ยนแปลง
+โปรเจกต์นี้ผมพัฒนาเองตั้งแต่ต้น ถ้าคุณสนใจอยากเอาไปใช้ อยากให้ช่วยตรวจความปลอดภัยเว็บ อยากได้ฟีเจอร์เพิ่ม หรืออยากชวนไปร่วมงาน/ทำโปรเจกต์ ทักมาได้เลยครับ ยินดีคุยทุกเรื่อง
 
----
-
-## ⚖️ ข้อปฏิเสธความรับผิด
-
-เครื่องมือนี้จัดทำขึ้นเพื่อการศึกษาและการทดสอบความปลอดภัยที่ได้รับอนุญาตเท่านั้น
-
-- ✅ **ใช้ได้**: ทดสอบระบบที่คุณเป็นเจ้าของหรือได้รับอนุญาตอย่างชัดเจน
-- ❌ **ห้ามใช้**: โจมตีหรือทดสอบระบบโดยไม่ได้รับอนุญาต
-- ⚠️ ผู้พัฒนาไม่รับผิดชอบความเสียหายจากการใช้งานที่ไม่เหมาะสม
-
-**กฎหมายที่เกี่ยวข้อง:** พ.ร.บ. ว่าด้วยการกระทำผิดเกี่ยวกับคอมพิวเตอร์ พ.ศ. 2560 (ไทย),
-Computer Fraud and Abuse Act (สหรัฐฯ), Computer Misuse Act (UK)
-
----
-
-## 🗺️ Roadmap ที่ทำเสร็จใน v0.2
-
-- [x] Database สำหรับเก็บประวัติการสแกน (SQLite)
-- [x] เปรียบเทียบผลการสแกนข้ามเวลา + ตรวจ regression
-- [x] พร้อมสำหรับ integrate เข้า CI/CD (regression signal)
-- [x] CLI arguments
-- [x] รายงาน HTML (แทน PDF) สองภาษา + ธีมมืด/สว่าง
-
-### ต่อไปได้อีก
-- [ ] รองรับ Authentication (Basic / Token / OAuth) เพื่อสแกนหลัง login
-- [ ] Export JSON/SARIF สำหรับป้อนเข้าเครื่องมืออื่น
-- [ ] GitHub Action สำเร็จรูปสำหรับ gate PR ด้วยคะแนนความปลอดภัย
+- 📧 **อีเมล:** Xoasitz@gmail.com
+- 📱 **โทร:** 099-153-5426
+- 💻 **GitHub:** [github.com/MeowHito/AI-SecurityAudit](https://github.com/MeowHito/AI-SecurityAudit)
 
 ---
 
 ## ผู้พัฒนา
 
-Narongpol Chunu · รหัส 6704101320 · หนึ่งในกรรมการบริษัท Action.in.th (https://action.in.th)
+**Narongpol Chunu** · รหัส 6704101320 · Computer Science
+หนึ่งในกรรมการบริษัท Action.in.th
 
-Made with ❤️ — ตรวจสอบอย่างมีจริยธรรม (ethical security testing)
+---
+
+## ข้อกำหนดการใช้งาน
+
+เครื่องมือนี้มีไว้เพื่อการทดสอบความปลอดภัยที่ได้รับอนุญาตและเพื่อการศึกษาเท่านั้น สแกนได้เฉพาะระบบที่คุณเป็นเจ้าของหรือมีอนุญาตเป็นลายลักษณ์อักษร การนำไปใช้โจมตีระบบผู้อื่นผิดทั้งกฎหมาย (พ.ร.บ. คอมพิวเตอร์ พ.ศ. 2560) และจริยธรรม ผู้ใช้รับผิดชอบการใช้งานเองทั้งหมด
