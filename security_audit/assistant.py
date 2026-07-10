@@ -35,12 +35,20 @@ from .llm import LLMClient
 
 WAKE_WORDS = ("ฮารุ", "haru", "ฮะรุ", "ฮาลุ", "หารุ")
 
-# Apps Haru is allowed to open (spoken name -> macOS application name).
-APP_ALLOWLIST = {
+# Friendly aliases (spoken name -> real macOS application name). This is only a
+# convenience map; Haru can open ANY installed GUI app, not just these. Launching
+# an application via `open -a` cannot run arbitrary shell, so it stays safe.
+APP_ALIASES = {
     "chrome": "Google Chrome",
     "google chrome": "Google Chrome",
     "โครม": "Google Chrome",
     "กูเกิลโครม": "Google Chrome",
+    "edge": "Microsoft Edge",
+    "microsoft edge": "Microsoft Edge",
+    "เอดจ์": "Microsoft Edge",
+    "firefox": "Firefox",
+    "ไฟร์ฟอกซ์": "Firefox",
+    "brave": "Brave Browser",
     "safari": "Safari",
     "ซาฟารี": "Safari",
     "finder": "Finder",
@@ -50,12 +58,22 @@ APP_ALLOWLIST = {
     "vscode": "Visual Studio Code",
     "vs code": "Visual Studio Code",
     "code": "Visual Studio Code",
+    "line": "LINE",
+    "spotify": "Spotify",
+    "notes": "Notes",
+    "โน้ต": "Notes",
+    "calculator": "Calculator",
+    "เครื่องคิดเลข": "Calculator",
 }
+
+# Filler words stripped when guessing an app name from a keyword command.
+_APP_FILLER = ("เปิด", "โปรแกรม", "แอป", "แอพ", "ให้", "หน่อย", "ที", "ที่",
+               "หน่อยค่ะ", "ด้วย", "open", "launch", "app", "the", "please")
 
 # The catalogue of intents, described to the LLM router.
 INTENT_HELP = [
     ("run_scan", "รันการทดสอบความปลอดภัยของเว็บใน targets.txt / run the security scan"),
-    ("open_app", "เปิดโปรแกรม เช่น chrome, safari, finder, vscode / open an app"),
+    ("open_app", "เปิดโปรแกรมใดก็ได้ที่ติดตั้งไว้ เช่น chrome, microsoft edge, firefox, safari, finder, vscode, spotify / open any installed app"),
     ("open_url", "เปิดเว็บไซต์ตาม URL ที่พูด / open a website URL"),
     ("open_report", "เปิดรายงานผลการสแกนล่าสุด / open the latest report"),
     ("add_target", "เพิ่ม URL ลงใน targets.txt / add a target URL"),
@@ -220,19 +238,29 @@ class Haru:
         if has("รันเทส", "รันเทสต์", "เทส", "เทสต์", "สแกน", "ตรวจสอบ", "run", "scan", "test", "audit"):
             return {"action": "run_scan", "args": {}, "reply": "เริ่มรันการทดสอบให้แล้วนะคะ"}
         if has("เปิด", "open", "launch"):
-            for spoken, appname in APP_ALLOWLIST.items():
-                if spoken in low:
-                    return {
-                        "action": "open_app",
-                        "args": {"app": appname},
-                        "reply": f"กำลังเปิด {appname} ให้นะคะ",
-                    }
+            # A URL wins over an app name.
             m = URL_RE.search(command)
             if m:
                 return {
                     "action": "open_url",
                     "args": {"url": m.group(1)},
                     "reply": "กำลังเปิดเว็บให้นะคะ",
+                }
+            # Known alias mentioned anywhere in the phrase.
+            for spoken, appname in APP_ALIASES.items():
+                if spoken in low:
+                    return {
+                        "action": "open_app",
+                        "args": {"app": appname},
+                        "reply": f"กำลังเปิด {appname} ให้นะคะ",
+                    }
+            # Otherwise, guess the app name from the remaining words.
+            guess = self._guess_app_name(command)
+            if guess:
+                return {
+                    "action": "open_app",
+                    "args": {"app": guess},
+                    "reply": f"กำลังเปิด {guess} ให้นะคะ",
                 }
         return {
             "action": "unknown",
@@ -281,7 +309,7 @@ class Haru:
         self.speak("ฮารุทำสิ่งเหล่านี้ได้ค่ะ:")
         lines = [
             "• 'ฮารุ รันเทสให้หน่อย' — รันการทดสอบความปลอดภัย",
-            "• 'ฮารุ เปิด google chrome' — เปิดโปรแกรม (chrome/safari/finder/vscode)",
+            "• 'ฮารุ เปิด microsoft edge' — เปิดโปรแกรมใดก็ได้ที่ติดตั้งไว้ (chrome/edge/firefox/safari/vscode/spotify...)",
             "• 'ฮารุ เปิดรายงาน' — เปิดรายงานผลล่าสุด",
             "• 'ฮารุ เปิดเว็บ example.com' — เปิดเว็บไซต์",
             "• 'ฮารุ เพิ่มเป้าหมาย example.com' — เพิ่ม URL ลง targets.txt",
@@ -301,19 +329,33 @@ class Haru:
         except Exception as exc:
             self.speak(f"รันไม่สำเร็จค่ะ: {exc}")
 
+    @staticmethod
+    def _guess_app_name(command: str) -> str:
+        """Strip wake/filler words to guess the app name from a spoken command."""
+        words = re.split(r"\s+", command.strip())
+        kept = [w for w in words if w.lower() not in _APP_FILLER and w not in WAKE_WORDS]
+        return " ".join(kept).strip(" ,.:;-")
+
     def _action_open_app(self, appname: str) -> None:
         if not appname:
             self.speak("ไม่แน่ใจว่าจะเปิดโปรแกรมอะไรค่ะ")
             return
-        # Normalise a spoken name ("chrome") to the real app ("Google Chrome").
-        appname = APP_ALLOWLIST.get(appname.strip().lower(), appname)
-        # Guard: only allow apps we know about.
-        if appname not in APP_ALLOWLIST.values():
-            self.speak(f"ขอโทษค่ะ ฮารุเปิด {appname} ให้ไม่ได้ (ไม่อยู่ในรายการที่อนุญาต)")
-            return
+        # Resolve a friendly alias ("edge" -> "Microsoft Edge") if we know one;
+        # otherwise use the spoken name as-is. Launching a GUI app is safe.
+        appname = APP_ALIASES.get(appname.strip().lower(), appname.strip())
         try:
             if self._is_mac:
-                subprocess.run(["open", "-a", appname], check=False)
+                # `open -a` returns non-zero if the app isn't installed.
+                res = subprocess.run(
+                    ["open", "-a", appname], capture_output=True, text=True
+                )
+                if res.returncode != 0:
+                    self.speak(
+                        f"หาโปรแกรม {appname} ในเครื่องไม่เจอค่ะ "
+                        "ลองบอกชื่อให้ตรงกับที่ติดตั้งไว้ดูนะคะ"
+                    )
+                else:
+                    self.speak(f"เปิด {appname} ให้แล้วค่ะ")
             elif shutil.which("xdg-open"):
                 subprocess.run(["xdg-open", appname], check=False)
             else:

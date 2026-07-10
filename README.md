@@ -44,7 +44,7 @@ python haru.py --once "ฮารุ รันเทสให้หน่อย" 
 | พูดว่า | ฮารุจะ |
 |--------|--------|
 | "ฮารุ รันเทสให้หน่อย" | รันการทดสอบเว็บใน `targets.txt` |
-| "ฮารุ เปิด google chrome" | เปิด Chrome (หรือ safari/finder/vscode) |
+| "ฮารุ เปิด microsoft edge" | เปิดโปรแกรมใดก็ได้ที่ติดตั้งไว้ (chrome/edge/firefox/safari/vscode/spotify...) |
 | "ฮารุ เปิดรายงาน" | เปิดรายงาน HTML ล่าสุด |
 | "ฮารุ เปิดเว็บ example.com" | เปิดเว็บไซต์ |
 | "ฮารุ เพิ่มเป้าหมาย example.com" | เพิ่ม URL ลง `targets.txt` |
