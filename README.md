@@ -155,8 +155,9 @@ security_audit/
 
 ## ผู้พัฒนา
 
-**Narongpol Chunu** · รหัส 6704101320 · Computer Science | Maejo University 
-(Action.in.th)
+**Narongpol Chunu** รหัส 6704101320 · Computer Science
+นักพัฒนาระบบ (System Developer) บริษัท Action.in.th
+(https://www.action.in.th/)
 
 ---
 
