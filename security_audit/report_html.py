@@ -76,6 +76,9 @@ L = {
     "confirmed": ("Confirmed", "ยืนยันแล้ว"),
     "false_positive": ("Likely false positive", "อาจเป็นผลบวกลวง"),
     "unverified": ("Unverified", "ยังไม่ยืนยัน"),
+    "cwe": ("CWE", "CWE"),
+    "owasp": ("OWASP Top 10", "OWASP Top 10"),
+    "fix": ("Suggested fix", "แนวทางแก้ไข (โค้ด)"),
     "validated_note": (
         "Findings marked Confirmed were re-tested with a proof-of-concept to reduce false positives.",
         "รายการที่ระบุว่า ‘ยืนยันแล้ว’ ผ่านการทดสอบซ้ำด้วย PoC เพื่อลดผลบวกลวง",
@@ -394,6 +397,22 @@ class HtmlReport:
             f'<span class="fv mono">{_esc(f.location)}</span></div>'
             if f.location else ""
         )
+        tags = []
+        if f.meta.get("cwe"):
+            title = _esc(f.meta.get("cwe_name", ""))
+            tags.append(f'<span class="tag cwe" title="{title}">{_esc(f.meta["cwe"])}</span>')
+        if f.meta.get("owasp"):
+            title = _esc(f.meta.get("owasp_name", ""))
+            tags.append(f'<span class="tag owasp" title="{title}">{_esc(f.meta["owasp"])} {title}</span>')
+        tags_html = f'<div class="tags">{"".join(tags)}</div>' if tags else ""
+        fix = ""
+        if f.meta.get("fix"):
+            lang = _esc(f.meta.get("fix_lang", ""))
+            fix = (
+                f'<div class="frow"><span class="fk">{_t("fix")}</span>'
+                f'<span class="fv"><pre class="fix" data-lang="{lang}">'
+                f'<code>{_esc(f.meta["fix"])}</code></pre></span></div>'
+            )
         return f"""
 <div class="finding" style="--sev:{SEVERITY_COLORS.get(f.severity,'#888')}">
   <div class="finding-head">
@@ -401,10 +420,12 @@ class HtmlReport:
     <span class="finding-title">{_esc(f.issue)}</span>
     {val_badge}
   </div>
+  {tags_html}
   <div class="finding-body">
     {loc}
     <div class="frow"><span class="fk">{_t('impact')}</span><span class="fv">{_esc(f.impact)}</span></div>
     <div class="frow"><span class="fk">{_t('recommendation')}</span><span class="fv">{_esc(f.recommendation)}</span></div>
+    {fix}
     {evidence}
     <div class="frow"><span class="fk">{_t('confidence')}</span>
       <span class="fv"><span class="confbar"><span style="width:{conf_pct}%"></span></span> {conf_pct}%</span></div>
@@ -569,6 +590,13 @@ th{color:var(--muted); font-size:.82rem; text-transform:uppercase; letter-spacin
 .fv{word-break:break-word}
 .confbar{display:inline-block; width:120px; height:10px; background:var(--panel2); border:1px solid var(--border); border-radius:999px; overflow:hidden; vertical-align:middle}
 .confbar>span{display:block; height:100%; background:var(--accent)}
+.tags{display:flex; flex-wrap:wrap; gap:8px; margin-top:8px}
+.tag{padding:2px 10px; border-radius:6px; font-size:.75rem; font-weight:700; border:1px solid var(--border); cursor:help}
+.tag.cwe{background:#6366f122; color:#6366f1}
+.tag.owasp{background:#0ea5e922; color:#0284c7}
+pre.fix{margin:.2em 0 0; padding:12px 14px; background:var(--panel2); border:1px solid var(--border); border-radius:8px; overflow-x:auto; font-size:.86rem; line-height:1.45}
+pre.fix code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; white-space:pre}
+pre.fix::before{content:attr(data-lang); display:block; color:var(--muted); font-size:.7rem; text-transform:uppercase; letter-spacing:.06em; margin-bottom:6px}
 .vbadge{padding:2px 10px; border-radius:999px; font-size:.78rem; font-weight:700}
 .conf-ok{background:#22c55e22; color:#16a34a}
 .conf-fp{background:#94a3b822; color:var(--muted)}

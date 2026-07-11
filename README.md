@@ -29,6 +29,41 @@
 ### 🌐 DOM-XSS ด้วยเบราว์เซอร์จริง
 สแกนเนอร์ทั่วไปเช็คแค่ว่า payload สะท้อนกลับมาใน HTML ดิบ ซึ่งจับ XSS ที่เกิดจาก JavaScript ไม่ได้ โหมดนี้ใช้ Playwright เปิด Chromium จริง รัน JS จริง แล้วดักจับ `alert()` ที่ *ทำงานจริง* — คือ DOM-based XSS ของแท้ ไม่ใช่แค่เดา
 
+### 💥 ครอบคลุมช่องโหว่ฝั่ง Injection กว้างขึ้น
+นอกจาก XSS/SQLi เอเจนต์ยังลองยิงและ *ยืนยันด้วย PoC* อีกหลายคลาสที่สแกนเนอร์ config-only มองไม่เห็น:
+- **Open Redirect / SSRF** — เดาพารามิเตอร์ที่รับ URL แล้วลองส่งไป canary host
+- **Path Traversal / LFI** — ยืนยันเมื่ออ่านไฟล์ระบบอย่าง `/etc/passwd` กลับมาได้จริง
+- **OS Command Injection** — แบบ time-based (วัดว่า `sleep` ที่ฉีดหน่วง response จริงไหม เทียบ baseline — false positive ต่ำ)
+- **Server-Side Template Injection (SSTI)** — ฉีดนิพจน์คณิตศาสตร์ต่าง engine (`{{1024*977}}`, `${...}`, ERB ฯลฯ) ถ้า template ประมวลผลออกมาเป็นผลคูณจริง = โดน แล้วยืนยันซ้ำด้วยนิพจน์ชุดที่สองกันผลบวกลวง
+- **XML External Entity (XXE)** — POST XML ที่นิยาม external entity ชี้ `file:///etc/passwd` ถ้าเซิร์ฟเวอร์อ่านไฟล์กลับมา = โดน
+- **IDOR** — จับพารามิเตอร์ที่เป็น object id ตัวเลข ลองสลับไปค่าใกล้เคียง ถ้าได้อ็อบเจกต์คนอื่นกลับมา จะติดธง (ระดับ Medium, ระบุชัดว่า *ต้องยืนยันด้วยมือ* เพราะ IDOR ต้องใช้บริบทสิทธิ์จริง)
+
+### 🔐 สแกนแบบล็อกอินแล้ว (Authenticated Scanning)
+ใส่ cookie / header / bearer token หรือให้มัน **ล็อกอินผ่านฟอร์มเอง** (POST user/pass แล้วเก็บ session) จากนั้นทุกการเช็ก—headers, crawler, agent, IDOR—จะวิ่งหลัง auth ซึ่งเป็นที่ที่ช่องโหว่จริงซ่อนอยู่ ใส่บัญชีที่สองได้เพื่อยืนยัน IDOR ข้ามผู้ใช้
+
+### 🧪 ยิงได้ทั้ง GET / POST form / JSON body
+เดิมยิงแค่ query string ตอนนี้ agent ฟัซทุกช่องรับ input: query, ฟอร์ม POST, และ **JSON body ของ API** ทุกคลาสช่องโหว่ (XSS/SQLi/SSTI/…) ครอบคลุมพื้นผิวจริงของเว็บสมัยใหม่
+
+### 🛰️ จับช่องโหว่แบบ Blind ด้วย OOB Collaborator
+เปิด listener ในตัว (`--oob`) แล้วฝัง URL callback ลง payload ถ้าเซิร์ฟเวอร์ยิงกลับมาหาเรา = ยืนยัน **blind SSRF / blind XXE / blind RCE** ที่ไม่สะท้อนอะไรใน response เลย—คลาสที่สแกนเนอร์ in-band ล้วนพลาด
+
+### 🛡️ Rate-limit + Scope Guard กันยิงหลุดขอบเขต
+คุมความเร็ว (`--max-rps`), จำกัดจำนวน request รวม, และ **allowlist โดเมน**—ถ้า payload/redirect ทำให้ต้องยิงออกนอกขอบเขตที่อนุญาต client จะบล็อกให้ กันเผลอสแกนเว็บที่ไม่ได้รับอนุญาต
+
+### 🩹 Remediation เป็นโค้ดจริง ก็อปวางแก้ได้เลย
+แต่ละ finding แนบ **snippet แก้จริง**—nginx config, parameterized query, defusedxml, CSP header ฯลฯ—ไม่ใช่แค่ประโยคแนะนำลอย ๆ (มีไลบรารีคำแก้แบบ deterministic ใช้ได้แม้ไม่มี API key และให้ LLM ปรับแต่งต่อได้)
+
+### 🆕 คลาสช่องโหว่เพิ่ม: Host Header / Subdomain Takeover / JWT
+- **Host Header Injection** — ยิง `Host`/`X-Forwarded-Host` ปลอม ดูว่าสะท้อนเข้า URL จริงไหม (เปิดทาง password-reset / cache poisoning)
+- **Subdomain Takeover** — จับลายนิ้วมือบริการที่ถูกทิ้ง (S3 NoSuchBucket, GitHub Pages, Heroku ฯลฯ)
+- **JWT Security** — หา JWT ใน cookie/header/response แล้วเช็ก `alg:none`, secret HMAC อ่อน (crack ด้วย wordlist), token หมดอายุ, และข้อมูลอ่อนไหวใน payload
+
+### 🏷️ แมปทุกช่องโหว่เข้ากับ CWE + OWASP Top 10
+ทุก finding ติดป้าย **CWE** และหมวด **OWASP Top 10 (2021)** อัตโนมัติ รายงานเลยพูดภาษาเดียวกับทีม audit/compliance และเชื่อมต่อกับมาตรฐานสากลได้ทันที
+
+### 🔌 ส่งออก SARIF / JSON เสียบเข้า CI/CD ได้เลย
+นอกจากรายงาน HTML ยัง export เป็น **JSON** (machine-readable) และ **SARIF 2.1.0** ที่ GitHub Code Scanning / GitLab อ่านได้ตรง ๆ — ช่องโหว่จะโผล่เป็น annotation บน Pull Request อัตโนมัติ พร้อมสแกนขนานหลายเป้าหมายด้วย `--workers` และมี unit test + GitHub Actions CI คุมคุณภาพ
+
 ### 📈 ติดตามคะแนนความปลอดภัยข้ามเวลา + จับ Regression
 เก็บผลทุกครั้งลง SQLite วาดกราฟคะแนนตามเวลา ถ้า deploy ใหม่แล้วคะแนนตกหรือมีช่องโหว่โผล่เพิ่ม มันเตือนให้ทันที เอาไปเสียบใน CI/CD เพื่อกันไม่ให้โค้ดที่ทำให้ความปลอดภัยแย่ลงหลุดขึ้น production ได้
 
@@ -107,7 +142,11 @@ python audit.py                        # สแกนทุกเว็บใน
 python audit.py -t https://site.com    # สแกนเว็บเดียว
 python audit.py --browser              # เปิดโหมด DOM-XSS ด้วยเบราว์เซอร์จริง
 python audit.py --no-agent --no-cve    # โหมดเร็ว เช็คแค่ config
-python audit.py --max-pages 30         # จำกัดจำนวนหน้าที่ crawl
+python audit.py --workers 4            # สแกนหลายเป้าหมายพร้อมกัน
+python audit.py --sarif out.sarif      # ส่งออก SARIF เข้า CI / code scanning
+python audit.py --login-url https://site/login \
+                --login-data user=admin --login-data pass=secret   # ล็อกอินก่อนสแกน
+python audit.py --oob --oob-host 203.0.113.5   # เปิด OOB จับ blind SSRF/XXE/RCE
 ```
 
 | Flag | ทำอะไร |
@@ -116,7 +155,13 @@ python audit.py --max-pages 30         # จำกัดจำนวนหน้
 | `--browser` | เปิด DOM-XSS ด้วย Playwright |
 | `--no-agent` / `--no-cve` | ปิดเอเจนต์ / ปิดการเทียบ CVE ให้เร็วขึ้น |
 | `--no-validate` | ปิดการยืนยัน PoC |
-| `--max-pages N` | จำกัดจำนวนหน้า crawl |
+| `--max-pages N` / `--workers N` | จำกัดหน้า crawl / สแกนขนาน N เป้าหมาย |
+| `--json PATH` / `--sarif PATH` | ส่งออก JSON / SARIF 2.1.0 (CI, code scanning) |
+| `--auth-cookie k=v` / `--auth-header "H: v"` / `--auth-bearer TOKEN` | ส่ง session ไปด้วย |
+| `--login-url` / `--login-data f=v` / `--login-success TEXT` | ล็อกอินผ่านฟอร์มอัตโนมัติ |
+| `--max-rps N` / `--max-requests N` | คุมความเร็ว / จำกัดจำนวน request |
+| `--scope HOST` / `--no-scope` | เพิ่มโดเมนในขอบเขต / ปิด scope guard |
+| `--oob` / `--oob-host` / `--oob-port` | เปิด OOB collaborator จับช่องโหว่แบบ blind |
 
 ---
 
@@ -128,15 +173,23 @@ python audit.py --max-pages 30         # จำกัดจำนวนหน้
 audit.py            สแกน (CLI)
 haru.py             ผู้ช่วยเสียงฮารุ
 security_audit/
-├── agent.py        เอเจนต์ ReAct + ยืนยัน PoC
+├── agent.py        เอเจนต์ ReAct + ยืนยัน PoC (GET/POST/JSON, 8 คลาส + OOB blind)
+├── injection.py    ตัวตรวจจับ SSRF/redirect · traversal · cmdi · SSTI · XXE · IDOR
+├── auth.py         สแกนแบบล็อกอิน (cookie/header/bearer/form-login)
+├── oob.py          OOB collaborator จับ blind SSRF/XXE/RCE
+├── http_client.py  HTTP client + rate-limit + scope guard + request budget
+├── remediation.py  คำแก้เป็นโค้ด/config ต่อ finding (+ LLM เสริม)
 ├── crawler.py      ไต่เว็บ + ทำแผนผัง attack surface
 ├── cve.py          เทียบ CVE ผ่าน NVD + EPSS
+├── taxonomy.py     แมปผลลัพธ์เข้ากับ CWE + OWASP Top 10 (2021)
+├── export.py       ส่งออก JSON + SARIF 2.1.0 สำหรับ CI/CD
 ├── fingerprint.py  ตรวจ tech stack
 ├── browser.py      DOM-XSS ด้วย Playwright
 ├── history.py      เก็บประวัติ + จับ regression (SQLite)
-├── report_html.py  รายงาน HTML สองภาษา + ธีม
+├── report_html.py  รายงาน HTML สองภาษา + ธีม + snippet คำแก้
 ├── assistant.py    สมองของฮารุ (เสียง + เข้าใจคำสั่ง)
-└── scanners/       เช็ค headers / SSL / cookies / CORS ฯลฯ
+└── scanners/       headers/SSL/cookies/CORS/well-known/host-header/takeover/JWT
+tests/              ชุด unit test (pytest) — รันผ่าน GitHub Actions CI
 ```
 
 อยากดูรายละเอียดการเอาไปวางบน AWS EC2 หรือรันเป็น cron อ่านได้ที่ [`deployment.md`](deployment.md)
