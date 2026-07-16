@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import DotField from "./components/DotField";
 
 export const metadata: Metadata = {
   title: "Agentic Security Audit",
@@ -14,7 +15,10 @@ export default function RootLayout({
 }) {
   return (
     <html lang="th">
-      <body>{children}</body>
+      <body>
+        <DotField />
+        {children}
+      </body>
     </html>
   );
 }

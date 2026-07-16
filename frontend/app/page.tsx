@@ -158,7 +158,31 @@ export default function Home() {
 
           {error && <p className="error">{error}</p>}
         </form>
+
+        <section className="team">
+          <p className="eyebrow">Our team</p>
+          <h2 className="team-title">ทีมของเรา</h2>
+          <div className="team-grid">
+            {TEAM_PHOTOS.map((src) => (
+              <figure key={src} className="team-photo">
+                {/* Plain img (not next/image) so the standalone runtime needs no sharp. */}
+                <img src={src} alt="สมาชิกในทีม" loading="lazy" />
+              </figure>
+            ))}
+          </div>
+        </section>
       </main>
     </>
   );
 }
+
+const TEAM_PHOTOS = [
+  "/team/team1.jpg",
+  "/team/team2.jpg",
+  "/team/team3.jpg",
+  "/team/team4.jpg",
+  "/team/team5.jpg",
+  "/team/team6.jpg",
+  "/team/team7.jpg",
+  "/team/team8.jpg",
+];
