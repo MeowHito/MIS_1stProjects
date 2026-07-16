@@ -1,0 +1,15 @@
+# Keep the backend build context lean (context is the repo root).
+.git
+.venv
+__pycache__
+**/__pycache__
+*.pyc
+.pytest_cache
+frontend
+report
+asset
+tests
+*.md
+.env
+.env.*
+!.env.example

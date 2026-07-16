@@ -21,6 +21,7 @@ from .models import (
     Finding,
     TargetResult,
     SEVERITY_ORDER,
+    SEVERITY_WEIGHTS,
     calculate_security_score,
     get_risk_level,
     severity_counts,
@@ -34,6 +35,99 @@ SEVERITY_COLORS = {
     "Info": "#94a3b8",
 }
 
+# Thai labels for severities, so the by-category breakdown reads in both languages.
+SEVERITY_TH = {
+    "Critical": "วิกฤต",
+    "High": "สูง",
+    "Medium": "ปานกลาง",
+    "Low": "ต่ำ",
+    "Info": "ข้อมูล",
+}
+
+# Human-friendly scan "topics" grouping every finding category the tool can
+# produce (see taxonomy._MAP). Each topic is rendered with its own score so the
+# report answers "how did we do on auth / injection / TLS / ..." at a glance.
+# (key, english, thai, [finding categories])
+TOPIC_GROUPS: list[tuple[str, str, str, list[str]]] = [
+    (
+        "injection", "Injection", "การฉีดโค้ด (Injection)",
+        [
+            "XSS Vulnerabilities", "SQL Injection", "Command Injection",
+            "Server-Side Template Injection", "XML External Entity (XXE)",
+            "Host Header Injection",
+        ],
+    ),
+    (
+        "auth", "Authentication & Session", "การยืนยันตัวตนและเซสชัน",
+        ["JWT Security", "Cookie Security"],
+    ),
+    (
+        "access", "Access Control", "การควบคุมการเข้าถึง",
+        [
+            "Path Traversal", "Insecure Direct Object Reference (IDOR)",
+            "Information Disclosure",
+        ],
+    ),
+    (
+        "crypto", "Cryptography / TLS", "การเข้ารหัสและ TLS",
+        ["SSL/TLS Security"],
+    ),
+    (
+        "misconfig", "Security Misconfiguration", "การตั้งค่าที่ไม่ปลอดภัย",
+        ["Security Headers", "CORS Policy", "Discovery & Well-Known Files"],
+    ),
+    (
+        "ssrf", "SSRF & Open Redirect", "SSRF และการเปลี่ยนเส้นทาง",
+        ["Open Redirect / SSRF"],
+    ),
+    (
+        "components", "Vulnerable Components", "คอมโพเนนต์ที่มีช่องโหว่",
+        ["Known Vulnerabilities (CVE)"],
+    ),
+    (
+        "takeover", "Subdomain Takeover", "การยึดครองโดเมนย่อย",
+        ["Subdomain Takeover"],
+    ),
+]
+
+
+def topic_breakdown(findings: list[Finding]) -> list[dict]:
+    """Per-topic score + severity counts across all findings.
+
+    Score mirrors the global formula (100 minus severity weights, floored at 0),
+    so a topic with no findings scores a clean 100 ("passed"). Any category not
+    mapped above is collected into a trailing "Other" topic so nothing is lost.
+    """
+    by_cat: dict[str, list[Finding]] = {}
+    for f in findings:
+        by_cat.setdefault(f.category, []).append(f)
+
+    mapped: set[str] = set()
+    rows: list[dict] = []
+    groups = list(TOPIC_GROUPS)
+    for key, en, th, cats in groups:
+        mapped.update(cats)
+        items = [f for c in cats for f in by_cat.get(c, [])]
+        rows.append(_topic_row(key, en, th, items))
+
+    leftover = [f for f in findings if f.category not in mapped]
+    if leftover:
+        rows.append(_topic_row("other", "Other", "อื่น ๆ", leftover))
+    return rows
+
+
+def _topic_row(key: str, en: str, th: str, items: list[Finding]) -> dict:
+    counts = {s: 0 for s in SEVERITY_ORDER}
+    for f in items:
+        counts[f.severity] = counts.get(f.severity, 0) + 1
+    deduction = sum(SEVERITY_WEIGHTS.get(f.severity, 0) for f in items)
+    score = max(0, 100 - deduction)
+    label, color = get_risk_level(score)
+    return {
+        "key": key, "en": en, "th": th, "score": score, "color": color,
+        "risk": label, "total": len(items), "counts": counts,
+    }
+
 # UI strings in both languages: (english, thai).
 L = {
     "title": ("Web Application Security Audit", "รายงานตรวจสอบความปลอดภัยเว็บแอปพลิเคชัน"),
@@ -46,6 +140,16 @@ L = {
     "risk": ("Risk Level", "ระดับความเสี่ยง"),
     "total": ("Total Findings", "จำนวนที่พบทั้งหมด"),
     "severity_breakdown": ("Severity Breakdown", "สัดส่วนตามระดับความรุนแรง"),
+    "cat_score": ("Score by Category", "คะแนนแยกตามหัวข้อ"),
+    "cat_intro": (
+        "Each area the scanner checks gets its own score out of 100 — higher is safer. "
+        "A perfect 100 means no issues were found in that area.",
+        "แต่ละหัวข้อที่ระบบตรวจสอบจะมีคะแนนเต็ม 100 คะแนน ยิ่งสูงยิ่งปลอดภัย "
+        "หากได้ 100 เต็มหมายความว่าไม่พบปัญหาในหัวข้อนั้น",
+    ),
+    "severity_share": ("Severity Share", "สัดส่วนความรุนแรง"),
+    "passed": ("Passed — no issues", "ผ่าน — ไม่พบปัญหา"),
+    "issues_found": ("issues", "รายการ"),
     "targets": ("Targets", "เป้าหมาย"),
     "tech_stack": ("Detected Technologies", "เทคโนโลยีที่ตรวจพบ"),
     "cve": ("Known CVEs (NVD + EPSS)", "ช่องโหว่ที่รู้จัก (NVD + EPSS)"),
@@ -129,6 +233,7 @@ class HtmlReport:
             '<main class="wrap">',
             self._header(),
             self._exec(summary, score, risk_label, risk_color, counts, len(all_findings)),
+            self._category_scores(all_findings, counts),
             self._severity_bars(counts, len(all_findings)),
         ]
         for r in results:
@@ -222,6 +327,117 @@ class HtmlReport:
   <h2>{_t('severity_breakdown')}</h2>
   <div class="bars">{''.join(rows)}</div>
 </section>"""
+
+    def _sev_label(self, sev: str) -> str:
+        return (
+            f'<span class="i18n" data-en="{_esc(sev)}" data-th="{_esc(SEVERITY_TH.get(sev, sev))}">'
+            f'<span class="en">{_esc(sev)}</span>'
+            f'<span class="th">{_esc(SEVERITY_TH.get(sev, sev))}</span></span>'
+        )
+
+    def _category_scores(self, all_findings, counts) -> str:
+        rows = topic_breakdown(all_findings)
+        en, th = L["cat_intro"]
+        return f"""
+<section class="card">
+  <h2>{_t('cat_score')}</h2>
+  {_bi(en, th)}
+  <div class="topic-charts">
+    {self._topic_bars(rows)}
+    {self._severity_donut(counts)}
+  </div>
+</section>"""
+
+    def _topic_bars(self, rows: list[dict]) -> str:
+        out = ['<div class="topic-bars">']
+        for row in rows:
+            name = (
+                f'<span class="i18n"><span class="en">{_esc(row["en"])}</span>'
+                f'<span class="th">{_esc(row["th"])}</span></span>'
+            )
+            # Compact severity breakdown, or a green "passed" pill when clean.
+            if row["total"] == 0:
+                sub = f'<span class="passed-pill">✓ {_t("passed")}</span>'
+                tip = f'{row["en"]}: {row["score"]}/100 — no issues'
+            else:
+                chips = []
+                tip_bits = []
+                for sev in ["Critical", "High", "Medium", "Low", "Info"]:
+                    c = row["counts"].get(sev, 0)
+                    if not c:
+                        continue
+                    chips.append(
+                        f'<span class="sevdot" style="--c:{SEVERITY_COLORS[sev]}">'
+                        f'<i></i>{c} {self._sev_label(sev)}</span>'
+                    )
+                    tip_bits.append(f"{c} {sev}")
+                sub = "".join(chips)
+                tip = f'{row["en"]}: {row["score"]}/100 — {row["total"]} issue(s): ' + ", ".join(tip_bits)
+            out.append(f"""
+<div class="topic-row" title="{_esc(tip)}">
+  <div class="topic-head">
+    <span class="topic-name">{name}</span>
+    <span class="topic-score" style="color:{row['color']}">{row['score']}<span class="topic-den">/100</span></span>
+  </div>
+  <div class="topic-track"><div class="topic-fill" style="width:{row['score']}%;background:{row['color']}"></div></div>
+  <div class="topic-sub">{sub}</div>
+</div>""")
+        out.append("</div>")
+        return "".join(out)
+
+    def _severity_donut(self, counts: dict) -> str:
+        order = ["Critical", "High", "Medium", "Low", "Info"]
+        total = sum(counts.get(s, 0) for s in order)
+        r, cx, cy = 60.0, 80.0, 80.0
+        import math
+
+        circ = 2 * math.pi * r
+        segments = []
+        legend = []
+        accum = 0.0
+        for sev in order:
+            c = counts.get(sev, 0)
+            if total and c:
+                frac = c / total
+                seg = frac * circ
+                segments.append(
+                    f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" '
+                    f'stroke="{SEVERITY_COLORS[sev]}" stroke-width="22" '
+                    f'stroke-dasharray="{seg:.2f} {circ - seg:.2f}" '
+                    f'stroke-dashoffset="{-accum:.2f}">'
+                    f'<title>{_esc(sev)}: {c} ({frac*100:.0f}%)</title></circle>'
+                )
+                accum += seg
+            pct = (c / total * 100) if total else 0
+            legend.append(f"""
+<div class="dlg-row">
+  <span class="dlg-dot" style="background:{SEVERITY_COLORS[sev]}"></span>
+  <span class="dlg-name">{self._sev_label(sev)}</span>
+  <span class="dlg-val">{c} · {pct:.0f}%</span>
+</div>""")
+        if not total:
+            # Clean pass: a full soft ring plus a checkmark center.
+            segments.append(
+                f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="none" '
+                f'stroke="#22c55e" stroke-width="22" opacity="0.85"></circle>'
+            )
+        center = (
+            f'<text x="{cx}" y="{cy-4}" class="donut-num">{total}</text>'
+            f'<text x="{cx}" y="{cy+16}" class="donut-cap">{_esc(L["issues_found"][0])}</text>'
+            if total else
+            f'<text x="{cx}" y="{cy+7}" class="donut-check">✓</text>'
+        )
+        return f"""
+<div class="donut-wrap">
+  <h3 class="donut-title">{_t('severity_share')}</h3>
+  <div class="donut-flex">
+    <svg class="donut" viewBox="0 0 160 160" role="img" aria-label="severity distribution">
+      <g transform="rotate(-90 {cx} {cy})">{''.join(segments)}</g>
+      {center}
+    </svg>
+    <div class="donut-legend">{''.join(legend)}</div>
+  </div>
+</div>"""
 
     def _target_section(self, r: TargetResult, series: list) -> str:
         score = calculate_security_score(r.findings)
@@ -554,6 +770,36 @@ a{color:var(--accent)}
 .bar-track{background:var(--panel2); border-radius:999px; height:16px; overflow:hidden; border:1px solid var(--border)}
 .bar-fill{height:100%; border-radius:999px; min-width:2px; transition:width .5s}
 .bar-count{text-align:right; font-variant-numeric:tabular-nums; font-weight:700}
+/* by-category scores + donut */
+.topic-charts{display:grid; grid-template-columns:1.35fr .9fr; gap:26px; align-items:start}
+.topic-bars{display:flex; flex-direction:column; gap:16px}
+.topic-row{display:flex; flex-direction:column; gap:6px}
+.topic-head{display:flex; justify-content:space-between; align-items:baseline; gap:12px}
+.topic-name{font-weight:600}
+.topic-score{font-weight:800; font-size:1.15rem; font-variant-numeric:tabular-nums}
+.topic-den{color:var(--muted); font-weight:600; font-size:.8rem}
+.topic-track{background:var(--panel2); border:1px solid var(--border); border-radius:999px; height:14px; overflow:hidden}
+.topic-fill{height:100%; border-radius:999px; min-width:3px; transition:width .6s ease}
+.topic-sub{display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; min-height:20px}
+.sevdot{display:inline-flex; align-items:center; gap:6px; font-size:.82rem; color:var(--muted)}
+.sevdot i{width:9px; height:9px; border-radius:50%; background:var(--c); display:inline-block}
+.passed-pill{font-size:.82rem; font-weight:700; color:#16a34a; background:#22c55e1a; border:1px solid #22c55e40; border-radius:999px; padding:2px 12px}
+.donut-wrap{background:var(--panel2); border:1px solid var(--border); border-radius:14px; padding:18px 18px 20px}
+.donut-title{margin:0 0 10px; font-size:1.05rem}
+.donut-flex{display:flex; align-items:center; gap:18px; flex-wrap:wrap; justify-content:center}
+.donut{width:150px; height:150px; flex:0 0 auto}
+.donut circle{transition:opacity .2s}
+.donut:hover circle{opacity:.55}
+.donut circle:hover{opacity:1}
+.donut-num{font-size:34px; font-weight:800; text-anchor:middle; fill:var(--text)}
+.donut-cap{font-size:12px; text-anchor:middle; fill:var(--muted); text-transform:uppercase; letter-spacing:.05em}
+.donut-check{font-size:46px; text-anchor:middle; fill:#22c55e}
+.donut-legend{display:flex; flex-direction:column; gap:7px; min-width:150px}
+.dlg-row{display:grid; grid-template-columns:14px 1fr auto; align-items:center; gap:9px; font-size:.9rem}
+.dlg-dot{width:12px; height:12px; border-radius:3px; display:inline-block}
+.dlg-name{color:var(--text)}
+.dlg-val{color:var(--muted); font-variant-numeric:tabular-nums; font-weight:600}
+@media(max-width:720px){.topic-charts{grid-template-columns:1fr}}
 .target-stats,.reg-line{display:flex; flex-wrap:wrap; gap:10px; margin:10px 0}
 .chip{
   background:var(--panel2); border:1px solid var(--border); border-radius:999px;

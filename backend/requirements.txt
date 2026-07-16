@@ -1,0 +1,8 @@
+# Web backend for the Agentic Security Audit — FastAPI wrapper around the
+# existing `security_audit` package. Install into the project venv:
+#   .venv/bin/pip install -r web/backend/requirements.txt
+fastapi>=0.115
+uvicorn[standard]>=0.30
+cryptography>=43
+# The scanner core (security_audit) already brings requests/openai/dotenv via
+# the repo-root requirements.txt.

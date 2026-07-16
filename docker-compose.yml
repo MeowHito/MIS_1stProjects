@@ -1,0 +1,43 @@
+# One-instance deployment: nginx fronts both apps on port 80.
+#   /      -> frontend (Next.js, :3000)
+#   /api/  -> backend  (FastAPI, :8000)
+# Because everything is one origin, the browser makes same-origin API calls and
+# no CORS is needed.
+#
+#   docker compose up -d --build
+#
+services:
+  backend:
+    build:
+      context: .                    # repo root: the image bundles security_audit
+      dockerfile: backend/Dockerfile
+    environment:
+      # Same-origin via nginx, so CORS is unused; keep tight anyway.
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-}
+    expose:
+      - "8000"
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        # Empty => same-origin API calls through nginx.
+        NEXT_PUBLIC_API_BASE: ""
+    expose:
+      - "3000"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - frontend
+      - backend
+    restart: unless-stopped

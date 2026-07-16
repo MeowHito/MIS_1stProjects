@@ -64,6 +64,11 @@ class ScanConfig:
     same_host_only: bool = True
 
     # LLM / agent.
+    # Per-scan API key override. When set, it takes precedence over the
+    # OPENAI_API_KEY environment variable. The web backend uses this to inject
+    # a tester-supplied key for a single scan without mutating global env
+    # (which would be unsafe across concurrent scans). Never persisted.
+    api_key_override: str = ""
     llm_enabled: bool = True
     llm_model: str = os.getenv("AUDIT_LLM_MODEL", "gpt-4o-mini")
     agent_enabled: bool = True
@@ -99,4 +104,4 @@ class ScanConfig:
 
     @property
     def openai_api_key(self) -> str:
-        return os.getenv("OPENAI_API_KEY", "")
+        return self.api_key_override or os.getenv("OPENAI_API_KEY", "")

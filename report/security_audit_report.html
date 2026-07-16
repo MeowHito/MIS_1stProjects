@@ -81,6 +81,36 @@ a{color:var(--accent)}
 .bar-track{background:var(--panel2); border-radius:999px; height:16px; overflow:hidden; border:1px solid var(--border)}
 .bar-fill{height:100%; border-radius:999px; min-width:2px; transition:width .5s}
 .bar-count{text-align:right; font-variant-numeric:tabular-nums; font-weight:700}
+/* by-category scores + donut */
+.topic-charts{display:grid; grid-template-columns:1.35fr .9fr; gap:26px; align-items:start}
+.topic-bars{display:flex; flex-direction:column; gap:16px}
+.topic-row{display:flex; flex-direction:column; gap:6px}
+.topic-head{display:flex; justify-content:space-between; align-items:baseline; gap:12px}
+.topic-name{font-weight:600}
+.topic-score{font-weight:800; font-size:1.15rem; font-variant-numeric:tabular-nums}
+.topic-den{color:var(--muted); font-weight:600; font-size:.8rem}
+.topic-track{background:var(--panel2); border:1px solid var(--border); border-radius:999px; height:14px; overflow:hidden}
+.topic-fill{height:100%; border-radius:999px; min-width:3px; transition:width .6s ease}
+.topic-sub{display:flex; flex-wrap:wrap; gap:6px 14px; align-items:center; min-height:20px}
+.sevdot{display:inline-flex; align-items:center; gap:6px; font-size:.82rem; color:var(--muted)}
+.sevdot i{width:9px; height:9px; border-radius:50%; background:var(--c); display:inline-block}
+.passed-pill{font-size:.82rem; font-weight:700; color:#16a34a; background:#22c55e1a; border:1px solid #22c55e40; border-radius:999px; padding:2px 12px}
+.donut-wrap{background:var(--panel2); border:1px solid var(--border); border-radius:14px; padding:18px 18px 20px}
+.donut-title{margin:0 0 10px; font-size:1.05rem}
+.donut-flex{display:flex; align-items:center; gap:18px; flex-wrap:wrap; justify-content:center}
+.donut{width:150px; height:150px; flex:0 0 auto}
+.donut circle{transition:opacity .2s}
+.donut:hover circle{opacity:.55}
+.donut circle:hover{opacity:1}
+.donut-num{font-size:34px; font-weight:800; text-anchor:middle; fill:var(--text)}
+.donut-cap{font-size:12px; text-anchor:middle; fill:var(--muted); text-transform:uppercase; letter-spacing:.05em}
+.donut-check{font-size:46px; text-anchor:middle; fill:#22c55e}
+.donut-legend{display:flex; flex-direction:column; gap:7px; min-width:150px}
+.dlg-row{display:grid; grid-template-columns:14px 1fr auto; align-items:center; gap:9px; font-size:.9rem}
+.dlg-dot{width:12px; height:12px; border-radius:3px; display:inline-block}
+.dlg-name{color:var(--text)}
+.dlg-val{color:var(--muted); font-variant-numeric:tabular-nums; font-weight:600}
+@media(max-width:720px){.topic-charts{grid-template-columns:1fr}}
 .target-stats,.reg-line{display:flex; flex-wrap:wrap; gap:10px; margin:10px 0}
 .chip{
   background:var(--panel2); border:1px solid var(--border); border-radius:999px;
@@ -173,7 +203,7 @@ html[data-lang="both"] .bi .th{color:var(--muted); font-size:.96em}
   <h1><span class="i18n" data-en="Web Application Security Audit" data-th="รายงานตรวจสอบความปลอดภัยเว็บแอปพลิเคชัน"><span class="en">Web Application Security Audit</span><span class="th">รายงานตรวจสอบความปลอดภัยเว็บแอปพลิเคชัน</span></span></h1>
   <p class="lead"><span class="i18n" data-en="Automated + AI-assisted assessment" data-th="การประเมินอัตโนมัติร่วมกับ AI"><span class="en">Automated + AI-assisted assessment</span><span class="th">การประเมินอัตโนมัติร่วมกับ AI</span></span></p>
   <div class="meta">
-    <div><span class="k"><span class="i18n" data-en="Generated" data-th="สร้างเมื่อ"><span class="en">Generated</span><span class="th">สร้างเมื่อ</span></span></span><span class="v">2026-07-11 12:49</span></div>
+    <div><span class="k"><span class="i18n" data-en="Generated" data-th="สร้างเมื่อ"><span class="en">Generated</span><span class="th">สร้างเมื่อ</span></span></span><span class="v">2026-07-13 16:56</span></div>
     <div><span class="k"><span class="i18n" data-en="Auditor" data-th="ผู้ตรวจสอบ"><span class="en">Auditor</span><span class="th">ผู้ตรวจสอบ</span></span></span><span class="v">Narongpol Chunu · หนึ่งในกรรมการบริษัท Action.in.th</span></div>
     <div><span class="k"><span class="i18n" data-en="Tool" data-th="เครื่องมือ"><span class="en">Tool</span><span class="th">เครื่องมือ</span></span></span><span class="v">Agentic Security Audit 0.5.0</span></div>
   </div>
@@ -184,14 +214,122 @@ html[data-lang="both"] .bi .th{color:var(--muted); font-size:.96em}
   
 <div class="statgrid">
   <div class="stat">
-<div class="gauge" style="--pct:64;--gcol:#f97316">
-  <div class="gauge-inner"><span class="gauge-num">64</span><span class="gauge-den">/100</span></div>
+<div class="gauge" style="--pct:54;--gcol:#f97316">
+  <div class="gauge-inner"><span class="gauge-num">54</span><span class="gauge-den">/100</span></div>
 </div><div class="stat-label"><span class="i18n" data-en="Security Score" data-th="คะแนนความปลอดภัย"><span class="en">Security Score</span><span class="th">คะแนนความปลอดภัย</span></span></div></div>
   <div class="stat"><div class="bigpill" style="background:#f97316">High Risk</div><div class="stat-label"><span class="i18n" data-en="Risk Level" data-th="ระดับความเสี่ยง"><span class="en">Risk Level</span><span class="th">ระดับความเสี่ยง</span></span></div></div>
-  <div class="stat"><div class="bignum">9</div><div class="stat-label"><span class="i18n" data-en="Total Findings" data-th="จำนวนที่พบทั้งหมด"><span class="en">Total Findings</span><span class="th">จำนวนที่พบทั้งหมด</span></span></div></div>
+  <div class="stat"><div class="bignum">11</div><div class="stat-label"><span class="i18n" data-en="Total Findings" data-th="จำนวนที่พบทั้งหมด"><span class="en">Total Findings</span><span class="th">จำนวนที่พบทั้งหมด</span></span></div></div>
 </div>
-  <div class="bi"><p class="en">The current security score of 64/100 indicates a high risk level for the application, primarily due to two critical vulnerabilities: the absence of HTTP Strict Transport Security (HSTS) and a Content Security Policy (CSP). These vulnerabilities expose the application to potential protocol downgrade attacks and increase the risk of cross-site scripting (XSS) and data injection attacks. Immediate remediation of the missing HSTS implementation is crucial to enhance the security posture of the application.</p><p class="th">คะแนนความปลอดภัยปัจจุบันอยู่ที่ 64/100 ซึ่งแสดงถึงระดับความเสี่ยงสูงสำหรับแอปพลิเคชัน โดยเฉพาะอย่างยิ่งจากช่องโหว่ที่สำคัญสองประการ ได้แก่ การขาดการใช้งาน HTTP Strict Transport Security (HSTS) และนโยบายความปลอดภัยของเนื้อหา (CSP) ช่องโหว่เหล่านี้ทำให้แอปพลิเคชันเสี่ยงต่อการโจมตีแบบลดระดับโปรโตคอลและเพิ่มความเสี่ยงจากการโจมตีข้ามไซต์ (XSS) และการฉีดข้อมูล การแก้ไขการขาดการใช้งาน HSTS เป็นสิ่งสำคัญเร่งด่วนเพื่อเสริมสร้างความปลอดภัยของแอปพลิเคชัน.</p></div>
+  <div class="bi"><p class="en">The current security score of 54/100 indicates a high risk level for the application, primarily due to two critical high-risk findings: the absence of HTTP Strict Transport Security (HSTS) and Content Security Policy (CSP). These vulnerabilities expose the application to potential protocol downgrade attacks and increase the risk of cross-site scripting (XSS) and data injection. Immediate remediation of the HSTS implementation is essential to enhance the security posture of the application.</p><p class="th">คะแนนความปลอดภัยปัจจุบันอยู่ที่ 54/100 ซึ่งบ่งชี้ถึงระดับความเสี่ยงสูงสำหรับแอปพลิเคชัน โดยเฉพาะอย่างยิ่งจากการค้นพบความเสี่ยงสูงสองประการ ได้แก่ การขาดการใช้งาน HTTP Strict Transport Security (HSTS) และ Content Security Policy (CSP) ช่องโหว่นี้ทำให้แอปพลิเคชันเสี่ยงต่อการโจมตีแบบลดระดับโปรโตคอลและเพิ่มความเสี่ยงจากการข้ามไซต์สคริปต์ (XSS) และการฉีดข้อมูล การแก้ไขการใช้งาน HSTS อย่างเร่งด่วนเป็นสิ่งสำคัญเพื่อเสริมสร้างความปลอดภัยของแอปพลิเคชัน.</p></div>
   <p class="note"><span class="i18n" data-en="Findings marked Confirmed were re-tested with a proof-of-concept to reduce false positives." data-th="รายการที่ระบุว่า ‘ยืนยันแล้ว’ ผ่านการทดสอบซ้ำด้วย PoC เพื่อลดผลบวกลวง"><span class="en">Findings marked Confirmed were re-tested with a proof-of-concept to reduce false positives.</span><span class="th">รายการที่ระบุว่า ‘ยืนยันแล้ว’ ผ่านการทดสอบซ้ำด้วย PoC เพื่อลดผลบวกลวง</span></span></p>
+</section>
+
+<section class="card">
+  <h2><span class="i18n" data-en="Score by Category" data-th="คะแนนแยกตามหัวข้อ"><span class="en">Score by Category</span><span class="th">คะแนนแยกตามหัวข้อ</span></span></h2>
+  <div class="bi"><p class="en">Each area the scanner checks gets its own score out of 100 — higher is safer. A perfect 100 means no issues were found in that area.</p><p class="th">แต่ละหัวข้อที่ระบบตรวจสอบจะมีคะแนนเต็ม 100 คะแนน ยิ่งสูงยิ่งปลอดภัย หากได้ 100 เต็มหมายความว่าไม่พบปัญหาในหัวข้อนั้น</p></div>
+  <div class="topic-charts">
+    <div class="topic-bars">
+<div class="topic-row" title="Injection: 100/100 — no issues">
+  <div class="topic-head">
+    <span class="topic-name"><span class="i18n"><span class="en">Injection</span><span class="th">การฉีดโค้ด (Injection)</span></span></span>
+    <span class="topic-score" style="color:#22c55e">100<span class="topic-den">/100</span></span>
+  </div>
+  <div class="topic-track"><div class="topic-fill" style="width:100%;background:#22c55e"></div></div>
+  <div class="topic-sub"><span class="passed-pill">✓ <span class="i18n" data-en="Passed — no issues" data-th="ผ่าน — ไม่พบปัญหา"><span class="en">Passed — no issues</span><span class="th">ผ่าน — ไม่พบปัญหา</span></span></span></div>
+</div>
+<div class="topic-row" title="Authentication &amp; Session: 100/100 — no issues">
+  <div class="topic-head">
+    <span class="topic-name"><span class="i18n"><span class="en">Authentication &amp; Session</span><span class="th">การยืนยันตัวตนและเซสชัน</span></span></span>
+    <span class="topic-score" style="color:#22c55e">100<span class="topic-den">/100</span></span>
+  </div>
+  <div class="topic-track"><div class="topic-fill" style="width:100%;background:#22c55e"></div></div>
+  <div class="topic-sub"><span class="passed-pill">✓ <span class="i18n" data-en="Passed — no issues" data-th="ผ่าน — ไม่พบปัญหา"><span class="en">Passed — no issues</span><span class="th">ผ่าน — ไม่พบปัญหา</span></span></span></div>
+</div>
+<div class="topic-row" title="Access Control: 90/100 — 2 issue(s): 2 Medium">
+  <div class="topic-head">
+    <span class="topic-name"><span class="i18n"><span class="en">Access Control</span><span class="th">การควบคุมการเข้าถึง</span></span></span>
+    <span class="topic-score" style="color:#22c55e">90<span class="topic-den">/100</span></span>
+  </div>
+  <div class="topic-track"><div class="topic-fill" style="width:90%;background:#22c55e"></div></div>
+  <div class="topic-sub"><span class="sevdot" style="--c:#f59e0b"><i></i>2 <span class="i18n" data-en="Medium" data-th="ปานกลาง"><span class="en">Medium</span><span class="th">ปานกลาง</span></span></span></div>
+</div>
+<div class="topic-row" title="Cryptography / TLS: 100/100 — no issues">
+  <div class="topic-head">
+    <span class="topic-name"><span class="i18n"><span class="en">Cryptography / TLS</span><span class="th">การเข้ารหัสและ TLS</span></span></span>
+    <span class="topic-score" style="color:#22c55e">100<span class="topic-den">/100</span></span>
+  </div>
+  <div class="topic-track"><div class="topic-fill" style="width:100%;background:#22c55e"></div></div>
+  <div class="topic-sub"><span class="passed-pill">✓ <span class="i18n" data-en="Passed — no issues" data-th="ผ่าน — ไม่พบปัญหา"><span class="en">Passed — no issues</span><span class="th">ผ่าน — ไม่พบปัญหา</span></span></span></div>
+</div>
+<div class="topic-row" title="Security Misconfiguration: 64/100 — 9 issue(s): 2 High, 2 Medium, 3 Low, 2 Info">
+  <div class="topic-head">
+    <span class="topic-name"><span class="i18n"><span class="en">Security Misconfiguration</span><span class="th">การตั้งค่าที่ไม่ปลอดภัย</span></span></span>
+    <span class="topic-score" style="color:#f97316">64<span class="topic-den">/100</span></span>
+  </div>
+  <div class="topic-track"><div class="topic-fill" style="width:64%;background:#f97316"></div></div>
+  <div class="topic-sub"><span class="sevdot" style="--c:#f97316"><i></i>2 <span class="i18n" data-en="High" data-th="สูง"><span class="en">High</span><span class="th">สูง</span></span></span><span class="sevdot" style="--c:#f59e0b"><i></i>2 <span class="i18n" data-en="Medium" data-th="ปานกลาง"><span class="en">Medium</span><span class="th">ปานกลาง</span></span></span><span class="sevdot" style="--c:#3b82f6"><i></i>3 <span class="i18n" data-en="Low" data-th="ต่ำ"><span class="en">Low</span><span class="th">ต่ำ</span></span></span><span class="sevdot" style="--c:#94a3b8"><i></i>2 <span class="i18n" data-en="Info" data-th="ข้อมูล"><span class="en">Info</span><span class="th">ข้อมูล</span></span></span></div>
+</div>
+<div class="topic-row" title="SSRF &amp; Open Redirect: 100/100 — no issues">
+  <div class="topic-head">
+    <span class="topic-name"><span class="i18n"><span class="en">SSRF &amp; Open Redirect</span><span class="th">SSRF และการเปลี่ยนเส้นทาง</span></span></span>
+    <span class="topic-score" style="color:#22c55e">100<span class="topic-den">/100</span></span>
+  </div>
+  <div class="topic-track"><div class="topic-fill" style="width:100%;background:#22c55e"></div></div>
+  <div class="topic-sub"><span class="passed-pill">✓ <span class="i18n" data-en="Passed — no issues" data-th="ผ่าน — ไม่พบปัญหา"><span class="en">Passed — no issues</span><span class="th">ผ่าน — ไม่พบปัญหา</span></span></span></div>
+</div>
+<div class="topic-row" title="Vulnerable Components: 100/100 — no issues">
+  <div class="topic-head">
+    <span class="topic-name"><span class="i18n"><span class="en">Vulnerable Components</span><span class="th">คอมโพเนนต์ที่มีช่องโหว่</span></span></span>
+    <span class="topic-score" style="color:#22c55e">100<span class="topic-den">/100</span></span>
+  </div>
+  <div class="topic-track"><div class="topic-fill" style="width:100%;background:#22c55e"></div></div>
+  <div class="topic-sub"><span class="passed-pill">✓ <span class="i18n" data-en="Passed — no issues" data-th="ผ่าน — ไม่พบปัญหา"><span class="en">Passed — no issues</span><span class="th">ผ่าน — ไม่พบปัญหา</span></span></span></div>
+</div>
+<div class="topic-row" title="Subdomain Takeover: 100/100 — no issues">
+  <div class="topic-head">
+    <span class="topic-name"><span class="i18n"><span class="en">Subdomain Takeover</span><span class="th">การยึดครองโดเมนย่อย</span></span></span>
+    <span class="topic-score" style="color:#22c55e">100<span class="topic-den">/100</span></span>
+  </div>
+  <div class="topic-track"><div class="topic-fill" style="width:100%;background:#22c55e"></div></div>
+  <div class="topic-sub"><span class="passed-pill">✓ <span class="i18n" data-en="Passed — no issues" data-th="ผ่าน — ไม่พบปัญหา"><span class="en">Passed — no issues</span><span class="th">ผ่าน — ไม่พบปัญหา</span></span></span></div>
+</div></div>
+    
+<div class="donut-wrap">
+  <h3 class="donut-title"><span class="i18n" data-en="Severity Share" data-th="สัดส่วนความรุนแรง"><span class="en">Severity Share</span><span class="th">สัดส่วนความรุนแรง</span></span></h3>
+  <div class="donut-flex">
+    <svg class="donut" viewBox="0 0 160 160" role="img" aria-label="severity distribution">
+      <g transform="rotate(-90 80.0 80.0)"><circle cx="80.0" cy="80.0" r="60.0" fill="none" stroke="#f97316" stroke-width="22" stroke-dasharray="68.54 308.45" stroke-dashoffset="-0.00"><title>High: 2 (18%)</title></circle><circle cx="80.0" cy="80.0" r="60.0" fill="none" stroke="#f59e0b" stroke-width="22" stroke-dasharray="137.09 239.90" stroke-dashoffset="-68.54"><title>Medium: 4 (36%)</title></circle><circle cx="80.0" cy="80.0" r="60.0" fill="none" stroke="#3b82f6" stroke-width="22" stroke-dasharray="102.82 274.18" stroke-dashoffset="-205.63"><title>Low: 3 (27%)</title></circle><circle cx="80.0" cy="80.0" r="60.0" fill="none" stroke="#94a3b8" stroke-width="22" stroke-dasharray="68.54 308.45" stroke-dashoffset="-308.45"><title>Info: 2 (18%)</title></circle></g>
+      <text x="80.0" y="76.0" class="donut-num">11</text><text x="80.0" y="96.0" class="donut-cap">issues</text>
+    </svg>
+    <div class="donut-legend">
+<div class="dlg-row">
+  <span class="dlg-dot" style="background:#ef4444"></span>
+  <span class="dlg-name"><span class="i18n" data-en="Critical" data-th="วิกฤต"><span class="en">Critical</span><span class="th">วิกฤต</span></span></span>
+  <span class="dlg-val">0 · 0%</span>
+</div>
+<div class="dlg-row">
+  <span class="dlg-dot" style="background:#f97316"></span>
+  <span class="dlg-name"><span class="i18n" data-en="High" data-th="สูง"><span class="en">High</span><span class="th">สูง</span></span></span>
+  <span class="dlg-val">2 · 18%</span>
+</div>
+<div class="dlg-row">
+  <span class="dlg-dot" style="background:#f59e0b"></span>
+  <span class="dlg-name"><span class="i18n" data-en="Medium" data-th="ปานกลาง"><span class="en">Medium</span><span class="th">ปานกลาง</span></span></span>
+  <span class="dlg-val">4 · 36%</span>
+</div>
+<div class="dlg-row">
+  <span class="dlg-dot" style="background:#3b82f6"></span>
+  <span class="dlg-name"><span class="i18n" data-en="Low" data-th="ต่ำ"><span class="en">Low</span><span class="th">ต่ำ</span></span></span>
+  <span class="dlg-val">3 · 27%</span>
+</div>
+<div class="dlg-row">
+  <span class="dlg-dot" style="background:#94a3b8"></span>
+  <span class="dlg-name"><span class="i18n" data-en="Info" data-th="ข้อมูล"><span class="en">Info</span><span class="th">ข้อมูล</span></span></span>
+  <span class="dlg-val">2 · 18%</span>
+</div></div>
+  </div>
+</div>
+  </div>
 </section>
 
 <section class="card">
@@ -204,22 +342,22 @@ html[data-lang="both"] .bi .th{color:var(--muted); font-size:.96em}
 </div>
 <div class="bar-row">
   <span class="bar-label">High</span>
-  <div class="bar-track"><div class="bar-fill" style="width:66%;background:#f97316"></div></div>
+  <div class="bar-track"><div class="bar-fill" style="width:50%;background:#f97316"></div></div>
   <span class="bar-count">2</span>
 </div>
 <div class="bar-row">
   <span class="bar-label">Medium</span>
-  <div class="bar-track"><div class="bar-fill" style="width:66%;background:#f59e0b"></div></div>
-  <span class="bar-count">2</span>
+  <div class="bar-track"><div class="bar-fill" style="width:100%;background:#f59e0b"></div></div>
+  <span class="bar-count">4</span>
 </div>
 <div class="bar-row">
   <span class="bar-label">Low</span>
-  <div class="bar-track"><div class="bar-fill" style="width:100%;background:#3b82f6"></div></div>
+  <div class="bar-track"><div class="bar-fill" style="width:75%;background:#3b82f6"></div></div>
   <span class="bar-count">3</span>
 </div>
 <div class="bar-row">
   <span class="bar-label">Info</span>
-  <div class="bar-track"><div class="bar-fill" style="width:66%;background:#94a3b8"></div></div>
+  <div class="bar-track"><div class="bar-fill" style="width:50%;background:#94a3b8"></div></div>
   <span class="bar-count">2</span>
 </div></div>
 </section>
@@ -227,25 +365,25 @@ html[data-lang="both"] .bi .th{color:var(--muted); font-size:.96em}
 <section class="card target">
   <h2><span class="i18n" data-en="Targets" data-th="เป้าหมาย"><span class="en">Targets</span><span class="th">เป้าหมาย</span></span>: <a href="https://live.action.in.th/" class="turl">https://live.action.in.th/</a></h2>
   <div class="target-stats">
-    <span class="chip" style="border-color:#f97316"><span class="i18n" data-en="Security Score" data-th="คะแนนความปลอดภัย"><span class="en">Security Score</span><span class="th">คะแนนความปลอดภัย</span></span>: <b>64/100</b></span>
+    <span class="chip" style="border-color:#f97316"><span class="i18n" data-en="Security Score" data-th="คะแนนความปลอดภัย"><span class="en">Security Score</span><span class="th">คะแนนความปลอดภัย</span></span>: <b>54/100</b></span>
     <span class="chip"><span class="i18n" data-en="Risk Level" data-th="ระดับความเสี่ยง"><span class="en">Risk Level</span><span class="th">ระดับความเสี่ยง</span></span>: <b>High Risk</b></span>
-    <span class="chip"><span class="i18n" data-en="Total Findings" data-th="จำนวนที่พบทั้งหมด"><span class="en">Total Findings</span><span class="th">จำนวนที่พบทั้งหมด</span></span>: <b>9</b></span>
+    <span class="chip"><span class="i18n" data-en="Total Findings" data-th="จำนวนที่พบทั้งหมด"><span class="en">Total Findings</span><span class="th">จำนวนที่พบทั้งหมด</span></span>: <b>11</b></span>
   </div>
 <div class="subcard">
-  <h3><span class="i18n" data-en="Change vs Previous Scan" data-th="การเปลี่ยนแปลงจากการสแกนครั้งก่อน"><span class="en">Change vs Previous Scan</span><span class="th">การเปลี่ยนแปลงจากการสแกนครั้งก่อน</span></span> <span class="reg-badge reg-flat">▬ +0</span></h3>
+  <h3><span class="i18n" data-en="Change vs Previous Scan" data-th="การเปลี่ยนแปลงจากการสแกนครั้งก่อน"><span class="en">Change vs Previous Scan</span><span class="th">การเปลี่ยนแปลงจากการสแกนครั้งก่อน</span></span> <span class="reg-badge reg-down">▼ -10</span></h3>
   <div class="reg-line">
-    <span class="chip"><span class="i18n" data-en="New findings" data-th="รายการใหม่"><span class="en">New findings</span><span class="th">รายการใหม่</span></span>: <b>1</b></span>
+    <span class="chip"><span class="i18n" data-en="New findings" data-th="รายการใหม่"><span class="en">New findings</span><span class="th">รายการใหม่</span></span>: <b>2</b></span>
     <span class="chip"><span class="i18n" data-en="Resolved" data-th="แก้ไขแล้ว"><span class="en">Resolved</span><span class="th">แก้ไขแล้ว</span></span>: <b>0</b></span>
   </div>
-  <p class="muted">Score changed by +0 vs previous scan on 2026-07-10.</p>
+  <p class="muted">Score dropped by -10 vs previous scan on 2026-07-11.</p>
 </div>
 <div class="subcard">
   <h3><span class="i18n" data-en="Security Posture Trend" data-th="แนวโน้มความปลอดภัย"><span class="en">Security Posture Trend</span><span class="th">แนวโน้มความปลอดภัย</span></span></h3>
   <svg class="spark" viewBox="0 0 520 90" preserveAspectRatio="none" role="img">
-    <polyline fill="none" stroke="var(--accent)" stroke-width="2.5" points="0.0,32.4 520.0,32.4"/>
-    <circle cx="0.0" cy="32.4" r="3" fill="var(--accent)"/><circle cx="520.0" cy="32.4" r="3" fill="var(--accent)"/>
+    <polyline fill="none" stroke="var(--accent)" stroke-width="2.5" points="0.0,32.4 260.0,32.4 520.0,41.4"/>
+    <circle cx="0.0" cy="32.4" r="3" fill="var(--accent)"/><circle cx="260.0" cy="32.4" r="3" fill="var(--accent)"/><circle cx="520.0" cy="41.4" r="3" fill="var(--accent)"/>
   </svg>
-  <p class="muted">2 scans · latest 64/100</p>
+  <p class="muted">3 scans · latest 54/100</p>
 </div>
 <div class="subcard">
   <h3><span class="i18n" data-en="Detected Technologies" data-th="เทคโนโลยีที่ตรวจพบ"><span class="en">Detected Technologies</span><span class="th">เทคโนโลยีที่ตรวจพบ</span></span></h3>
@@ -529,7 +667,12 @@ html[data-lang="both"] .bi .th{color:var(--muted); font-size:.96em}
     <div class="frow"><span class="fk"><span class="i18n" data-en="Recommendation" data-th="คำแนะนำ"><span class="en">Recommendation</span><span class="th">คำแนะนำ</span></span></span><span class="fv">Remove the X-Powered-By header</span></div>
     <div class="frow"><span class="fk"><span class="i18n" data-en="Suggested fix" data-th="แนวทางแก้ไข (โค้ด)"><span class="en">Suggested fix</span><span class="th">แนวทางแก้ไข (โค้ด)</span></span></span><span class="fv"><pre class="fix" data-lang="javascript"><code>const express = require(&#x27;express&#x27;);
 const app = express();
-app.disable(&#x27;x-powered-by&#x27;);</code></pre></span></div>
+
+app.disable(&#x27;x-powered-by&#x27;);
+
+// other middleware and routes
+
+app.listen(3000);</code></pre></span></div>
     <div class="frow"><span class="fk"><span class="i18n" data-en="Evidence" data-th="หลักฐาน"><span class="en">Evidence</span><span class="th">หลักฐาน</span></span></span><span class="fv mono">Next.js</span></div>
     <div class="frow"><span class="fk"><span class="i18n" data-en="Confidence" data-th="ความเชื่อมั่น"><span class="en">Confidence</span><span class="th">ความเชื่อมั่น</span></span></span>
       <span class="fv"><span class="confbar"><span style="width:99%"></span></span> 99%</span></div>
@@ -550,6 +693,44 @@ app.disable(&#x27;x-powered-by&#x27;);</code></pre></span></div>
     <div class="frow"><span class="fk"><span class="i18n" data-en="Evidence" data-th="หลักฐาน"><span class="en">Evidence</span><span class="th">หลักฐาน</span></span></span><span class="fv mono">nginx</span></div>
     <div class="frow"><span class="fk"><span class="i18n" data-en="Confidence" data-th="ความเชื่อมั่น"><span class="en">Confidence</span><span class="th">ความเชื่อมั่น</span></span></span>
       <span class="fv"><span class="confbar"><span style="width:99%"></span></span> 99%</span></div>
+  </div>
+</div><h4 class="catname">Information Disclosure <span class="muted">(2)</span></h4>
+<div class="finding" style="--sev:#f59e0b">
+  <div class="finding-head">
+    <span class="sev">Medium</span>
+    <span class="finding-title">Sensitive path returned 200: /.git/config</span>
+    <span class="vbadge conf-un"><span class="i18n" data-en="Unverified" data-th="ยังไม่ยืนยัน"><span class="en">Unverified</span><span class="th">ยังไม่ยืนยัน</span></span></span>
+  </div>
+  <div class="tags"><span class="tag cwe" title="Exposure of Sensitive Information to an Unauthorized Actor">CWE-200</span><span class="tag owasp" title="Broken Access Control">A01:2021 Broken Access Control</span></div>
+  <div class="finding-body">
+    <div class="frow"><span class="fk"><span class="i18n" data-en="Location" data-th="ตำแหน่ง"><span class="en">Location</span><span class="th">ตำแหน่ง</span></span></span><span class="fv mono">https://live.action.in.th/.git/config</span></div>
+    <div class="frow"><span class="fk"><span class="i18n" data-en="Impact" data-th="ผลกระทบ"><span class="en">Impact</span><span class="th">ผลกระทบ</span></span></span><span class="fv">Confidential information may be exposed</span></div>
+    <div class="frow"><span class="fk"><span class="i18n" data-en="Recommendation" data-th="คำแนะนำ"><span class="en">Recommendation</span><span class="th">คำแนะนำ</span></span></span><span class="fv">Block or remove access to /.git/config</span></div>
+    <div class="frow"><span class="fk"><span class="i18n" data-en="Suggested fix" data-th="แนวทางแก้ไข (โค้ด)"><span class="en">Suggested fix</span><span class="th">แนวทางแก้ไข (โค้ด)</span></span></span><span class="fv"><pre class="fix" data-lang="nginx"><code>location ~ /\.(git|env|svn|DS_Store)|\.(bak|sql|old)$ { deny all; return 404; }
+autoindex off;
+server_tokens off;</code></pre></span></div>
+    <div class="frow"><span class="fk"><span class="i18n" data-en="Evidence" data-th="หลักฐาน"><span class="en">Evidence</span><span class="th">หลักฐาน</span></span></span><span class="fv mono">HTTP 200, 12825 bytes, text/html; charset=utf-8</span></div>
+    <div class="frow"><span class="fk"><span class="i18n" data-en="Confidence" data-th="ความเชื่อมั่น"><span class="en">Confidence</span><span class="th">ความเชื่อมั่น</span></span></span>
+      <span class="fv"><span class="confbar"><span style="width:40%"></span></span> 40%</span></div>
+  </div>
+</div>
+<div class="finding" style="--sev:#f59e0b">
+  <div class="finding-head">
+    <span class="sev">Medium</span>
+    <span class="finding-title">Sensitive path returned 200: /.svn/entries</span>
+    <span class="vbadge conf-un"><span class="i18n" data-en="Unverified" data-th="ยังไม่ยืนยัน"><span class="en">Unverified</span><span class="th">ยังไม่ยืนยัน</span></span></span>
+  </div>
+  <div class="tags"><span class="tag cwe" title="Exposure of Sensitive Information to an Unauthorized Actor">CWE-200</span><span class="tag owasp" title="Broken Access Control">A01:2021 Broken Access Control</span></div>
+  <div class="finding-body">
+    <div class="frow"><span class="fk"><span class="i18n" data-en="Location" data-th="ตำแหน่ง"><span class="en">Location</span><span class="th">ตำแหน่ง</span></span></span><span class="fv mono">https://live.action.in.th/.svn/entries</span></div>
+    <div class="frow"><span class="fk"><span class="i18n" data-en="Impact" data-th="ผลกระทบ"><span class="en">Impact</span><span class="th">ผลกระทบ</span></span></span><span class="fv">Confidential information may be exposed</span></div>
+    <div class="frow"><span class="fk"><span class="i18n" data-en="Recommendation" data-th="คำแนะนำ"><span class="en">Recommendation</span><span class="th">คำแนะนำ</span></span></span><span class="fv">Block or remove access to /.svn/entries</span></div>
+    <div class="frow"><span class="fk"><span class="i18n" data-en="Suggested fix" data-th="แนวทางแก้ไข (โค้ด)"><span class="en">Suggested fix</span><span class="th">แนวทางแก้ไข (โค้ด)</span></span></span><span class="fv"><pre class="fix" data-lang="nginx"><code>location ~ /\.(git|env|svn|DS_Store)|\.(bak|sql|old)$ { deny all; return 404; }
+autoindex off;
+server_tokens off;</code></pre></span></div>
+    <div class="frow"><span class="fk"><span class="i18n" data-en="Evidence" data-th="หลักฐาน"><span class="en">Evidence</span><span class="th">หลักฐาน</span></span></span><span class="fv mono">HTTP 200, 12828 bytes, text/html; charset=utf-8</span></div>
+    <div class="frow"><span class="fk"><span class="i18n" data-en="Confidence" data-th="ความเชื่อมั่น"><span class="en">Confidence</span><span class="th">ความเชื่อมั่น</span></span></span>
+      <span class="fv"><span class="confbar"><span style="width:40%"></span></span> 40%</span></div>
   </div>
 </div><h4 class="catname">Discovery &amp; Well-Known Files <span class="muted">(1)</span></h4>
 <div class="finding" style="--sev:#94a3b8">
