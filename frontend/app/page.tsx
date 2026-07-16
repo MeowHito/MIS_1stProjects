@@ -161,7 +161,7 @@ export default function Home() {
 
         <section className="team">
           <p className="eyebrow">Our team</p>
-          <h2 className="team-title">ทีมของเรา</h2>
+          <h2 className="team-title">ทีมของใคร</h2>
           <div className="team-grid">
             {TEAM_PHOTOS.map((src) => (
               <figure key={src} className="team-photo">
